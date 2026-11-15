@@ -65,13 +65,20 @@ protected:
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> Txt_Name;
 };
 
-/** Prepared separately for a future party system; never added by the HUD. */
+/** A party member row with a clickable portrait. */
 UCLASS(Blueprintable)
 class S1_API UDesertPartyMemberWidget : public UDesertStatusWidget
 {
 	GENERATED_BODY()
 public:
 	UDesertPartyMemberWidget(const FObjectInitializer& ObjectInitializer);
+ int64 MemberId = 0;
+protected:
+ virtual TSharedRef<SWidget> RebuildWidget() override;
+private:
+ UFUNCTION() void HandlePortraitClicked();
+ UPROPERTY(Transient) TObjectPtr<class UButton> Btn_Portrait;
+
 };
 
 UCLASS(Blueprintable)

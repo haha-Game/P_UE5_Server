@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Session.h"
 #include "Protocol.pb.h"
 #include "ClientPacketHandler.h"
@@ -77,6 +77,7 @@ private:
  }
  void SendMove(uint64 InNow,bool InMoving);
  void TickArena(uint64 InNow,float InDelta);
+ uint64 PendingPartyInviter=0,AnsweredPortal=0,AppliedPortal=0;
  uint64 ArenaSerial=0;
  int ArenaPhase=0;
  Protocol::PosInfo ArenaEnemy;
@@ -100,6 +101,7 @@ private:
  uint32 PendingSkill=0,NextSkill=0;
  float Health=1000,Mana=400;
  bool InGame=false,HasWorld=false,Moving=false,Awaiting=false;
+ uint64 PortalReplyAt=0;
  struct MoveSample {Protocol::PosInfo Position;uint64 At;};
  std::deque<MoveSample> PendingMoves;
 };

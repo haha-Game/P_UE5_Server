@@ -272,6 +272,7 @@ private:
 uint64 NextPortalSerial();
 bool TryJoinParty(uint64 InLeader,uint64 InMember,bool InCommit);
 void RemovePartyMembership(uint64 InId);
+bool KickPartyMembership(uint64 InLeader, uint64 InMember);
 
 
 uint64 ResolveBossGroupKey(uint64 InActorId);

@@ -62,7 +62,9 @@ void AS1PartyCompanion::Configure(const FS1PartyMember& InMember, bool InSimulat
 	if (LeaderId && !InMember.LeaderId) Home=GetActorLocation();
 	PartyActorId=InMember.Id; LeaderId=InMember.LeaderId; Skin=FMath::Clamp(InMember.Skin,0,3);
 	Simulate=false; // AIServer owns decisions and locomotion.
-	if (!ActorHasTag(TEXT("ArenaParticipant"))) { RemoteLocation=InMember.Location; RemoteYaw=InMember.Yaw; FieldMotion.Add(GetWorld()->GetTimeSeconds(),RemoteLocation,FRotator(0,RemoteYaw,0)); }
+	if (!ActorHasTag(TEXT("ArenaParticipant"))) { if(FVector::DistSquared(RemoteLocation,InMember.Location)>FMath::Square(1500.f))
+    {FieldMotion.Samples.Reset();LastLocation=InMember.Location;SetActorLocation(InMember.Location,false,nullptr,ETeleportType::TeleportPhysics);}
+    RemoteLocation=InMember.Location; RemoteYaw=InMember.Yaw; FieldMotion.Add(GetWorld()->GetTimeSeconds(),RemoteLocation,FRotator(0,RemoteYaw,0)); }
 	PlayerInfo->set_object_id(PartyActorId);
 	if (!GetMesh()->GetSkeletalMeshAsset())
 	{

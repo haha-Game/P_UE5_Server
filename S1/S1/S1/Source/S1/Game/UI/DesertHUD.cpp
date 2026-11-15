@@ -328,6 +328,25 @@ void UDesertHUDWidget::SetSkillSlot(int32 InSlotNumber, FName InSkillId, UTextur
 	if (SkillSlots.IsValidIndex(InSlotNumber - 1)) SkillSlots[InSlotNumber - 1]->SetSkill(InSkillId, InIcon);
 }
 
+TSharedRef<SWidget> UDesertPartyMemberWidget::RebuildWidget()
+{
+ auto Widget=Super::RebuildWidget();
+ if(!Btn_Portrait)
+ {
+  auto* Canvas=Cast<UCanvasPanel>(WidgetTree->RootWidget);
+  Btn_Portrait=WidgetTree->ConstructWidget<UButton>();
+  auto Style=Btn_Portrait->GetStyle();FSlateBrush Clear;Clear.DrawAs=ESlateBrushDrawType::NoDrawType;
+  Style.SetNormal(Clear);Style.SetHovered(Clear);Style.SetPressed(Clear);Btn_Portrait->SetStyle(Style);
+  DesertUI::Place(Canvas,Btn_Portrait,{0,0},{106,106},10);
+  Btn_Portrait->OnClicked.AddDynamic(this,&UDesertPartyMemberWidget::HandlePortraitClicked);
+ }
+ SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+ return Widget;
+}
+void UDesertPartyMemberWidget::HandlePortraitClicked()
+{
+ if(auto* Party=GetWorld()->GetSubsystem<US1PartySubsystem>())Party->ShowMemberMenu(MemberId);
+}
 void UDesertHUDWidget::SetPartyMembers(const TArray<FS1PartyMember>& InMembers)
 {
 	UCanvasPanel* Canvas=Cast<UCanvasPanel>(WidgetTree->RootWidget);
@@ -343,6 +362,7 @@ void UDesertHUDWidget::SetPartyMembers(const TArray<FS1PartyMember>& InMembers)
 	for(int32 i=0;i<Count;++i)
 	{
 		const FS1PartyMember& Member=InMembers[i];
+		PartyRows[i]->MemberId=Member.Id;
 		PartyRows[i]->SetIdentity(FText::FromString(Member.Name),12,DesertUI::Texture(Portraits[FMath::Clamp(Member.Skin,0,3)]));
 		PartyRows[i]->SetVitals(Member.Health,Member.MaxHealth,Member.Mana,Member.MaxMana);
 	}

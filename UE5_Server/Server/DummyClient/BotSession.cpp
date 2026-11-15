@@ -1,4 +1,4 @@
-﻿#include "pch.h"
+#include "pch.h"
 #include "BotSession.h"
 #include "SocketUtils.h"
 #include "../Common/RegionGrid.h"
@@ -226,6 +226,28 @@ void BotSession::Receive(const Protocol::S_MOVE& P)
 }
 void BotSession::Receive(const Protocol::S_PARTY_SNAPSHOT& P)
 {
+ // Dummy clients use the same invitation/acceptance packets as human players.
+ if(P.pending_inviter()!=PendingPartyInviter)
+ {
+  PendingPartyInviter=P.pending_inviter();
+  if(PendingPartyInviter && !ArenaPhase)
+  {
+   Protocol::C_PARTY_REQUEST Reply;Reply.set_action(6);Reply.set_target_id(PendingPartyInviter);SendMessage(Reply);
+  }
+ }
+ if(P.portal_invite() && P.portal_invite()!=AnsweredPortal && !ArenaPhase)
+ {
+  AnsweredPortal=P.portal_invite();PortalReplyAt=GetTickCount64();
+  Protocol::C_PARTY_REQUEST Reply;Reply.set_action(9);Reply.set_target_id(AnsweredPortal);SendMessage(Reply);
+ }
+ for(const auto& Transfer:P.portal_transfers())
+ {
+  if(Transfer.actor_id()!=Id || Transfer.serial()<=AppliedPortal)continue;
+  PortalReplyAt=0;AppliedPortal=Transfer.serial();Position=Transfer.destination();Position.set_object_id(Id);
+  Route.clear();PendingMoves.clear();PeerPositions.clear();UnreachableUntil.clear();Run->HuntTargets.erase(Id);
+  Target=0;Waypoint=0;NextPlan=0;ScatterUntil=0;CastUntil=0;Awaiting=false;Moving=false;
+  SendMove(GetTickCount64(),false);
+ }
  for(const auto& A:P.actors())if(A.actor_id()==Id){Health=A.hp();Mana=A.mp();if(Health<=0 && !ArenaPhase){Protocol::C_PVE_REQUEST R;R.set_action(3);R.set_room_id(RoomId);SendMessage(R);}}
 }
 void BotSession::Receive(const Protocol::S_PVE_STATE& P)
@@ -269,6 +291,7 @@ void BotSession::SendMove(uint64 Now,bool InMoving)
 void BotSession::Tick(uint64 Now,float Delta)
 {
  if(!InGame || !IsConnected() || Run->Stopping)return;
+ if(PortalReplyAt){if(Now-PortalReplyAt<5000)return;PortalReplyAt=0;}
  if(ArenaPhase){TickArena(Now,Delta);return;}
  if(!HasWorld)return;
  float GroundZ=0;

@@ -238,6 +238,7 @@ void US1PartySubsystem::ApplySnapshot(const Protocol::S_PARTY_SNAPSHOT& InPacket
 	for (const auto& Transfer : InPacket.portal_transfers())
 	{
 		const int64 Id = Transfer.actor_id();
+        if (Id != LocalId) continue; // Do not replay travel effects or old transfer positions on remote actors.
 		if (AppliedPortalTransfers.FindRef(Id) >= Transfer.serial()) continue;
 		ACharacter* Character = Id == LocalId ? Cast<ACharacter>(UGameplayStatics::GetPlayerPawn(this, 0)) : Companions.FindRef(Id);
 		if (!IsValid(Character)) continue;
@@ -377,6 +378,15 @@ bool US1PartySubsystem::SelectUnderCursor()
 	return true;
 }
 
+void US1PartySubsystem::ShowMemberMenu(int64 InMemberId)
+{
+ const auto* Self=Members.Find(LocalId);const auto* Member=Members.Find(InMemberId);
+ if(!Self || !Member || Self->LeaderId!=LocalId || Member->LeaderId!=LocalId || InMemberId==LocalId)return;
+ auto* PC=UGameplayStatics::GetPlayerController(this,0);if(!PC)return;
+ if(!Menu){Menu=CreateWidget<US1PartyMenu>(PC);Menu->AddToViewport(100);}
+ float X=0,Y=0;PC->GetMousePosition(X,Y);
+ Menu->Show(InMemberId,Member->Name,false,FVector2D(X,Y),true);
+}
 void US1PartySubsystem::CloseMenu()
 {
 	if(Menu) Menu->SetVisibility(ESlateVisibility::Collapsed);

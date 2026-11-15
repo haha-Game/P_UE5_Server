@@ -1,4 +1,4 @@
-#include "Game/Party/S1PartyMenu.h"
+﻿#include "Game/Party/S1PartyMenu.h"
 #include "Game/Party/S1PartySubsystem.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
@@ -25,10 +25,10 @@ TSharedRef<SWidget> US1PartyMenu::RebuildWidget()
 	return Super::RebuildWidget();
 }
 
-void US1PartyMenu::Show(int64 InTarget,const FString& InName,bool InIncoming,FVector2D InPosition)
+void US1PartyMenu::Show(int64 InTarget,const FString& InName,bool InIncoming,FVector2D InPosition, bool InKick)
 {
-	TargetId=InTarget;Incoming=InIncoming;TakeWidget();
-	Title->SetText(FText::FromString(InName));ButtonText->SetText(FText::FromString(InIncoming ? TEXT("파티 수락") : TEXT("파티 신청")));
+	TargetId=InTarget;Incoming=InIncoming;Kicking=InKick;TakeWidget();
+	Title->SetText(FText::FromString(InName));ButtonText->SetText(FText::FromString(InKick ? TEXT("강퇴하기") : InIncoming ? TEXT("파티 수락") : TEXT("파티 신청")));
 	const float Scale=UWidgetLayoutLibrary::GetViewportScale(this);
 	const FVector2D Size=UWidgetLayoutLibrary::GetViewportSize(this)/FMath::Max(.1f,Scale);
 	const FVector2D Position=InPosition/FMath::Max(.1f,Scale);
@@ -38,7 +38,7 @@ void US1PartyMenu::Show(int64 InTarget,const FString& InName,bool InIncoming,FVe
 
 void US1PartyMenu::Confirm()
 {
-	if(US1PartySubsystem* Party=GetWorld()->GetSubsystem<US1PartySubsystem>()) { Party->SendAction(Incoming ? 6 : 1,TargetId);Party->CloseMenu(); }
+	if(US1PartySubsystem* Party=GetWorld()->GetSubsystem<US1PartySubsystem>()) { Party->SendAction(Kicking ? 12 : Incoming ? 6 : 1,TargetId);Party->CloseMenu(); }
 }
 void US1PartyMenu::Cancel()
 {

@@ -104,7 +104,12 @@ void Room::HandleParty(PlayerRef player, Protocol::C_PARTY_REQUEST pkt)
 		if(leader==id)for(const auto& Other:GRoomManager.GetRoomsSnapshot())if(Other.get()!=this)Other->DoAsync(&Room::ForgetPartyMember,id,true);
 		SendPartySnapshot();
 	}
-	else if (pkt.action() == 7)
+	else if (pkt.action() == 12)
+ {
+  if(self.leader_id()!=id || !KickPartyMembership(id,pkt.target_id()))return;
+  for(const auto& Other:GRoomManager.GetRoomsSnapshot())Other->DoAsync(&Room::ForgetPartyMember,pkt.target_id(),false);
+ }
+ else if (pkt.action() == 7)
 	{
 		_partyInvites.erase(id); SendPartySnapshot();
 	}
@@ -118,16 +123,20 @@ void Room::HandleParty(PlayerRef player, Protocol::C_PARTY_REQUEST pkt)
 		const bool toTemple = std::abs(p.x()-100500.f)<800.f && std::abs(p.y())<800.f && p.z()>=0 && p.z()<500.f;
 		const bool toSanctum = std::abs(p.x()-145800.f)<800.f && std::abs(p.y())<800.f && p.z()>=0 && p.z()<500.f;
 		const bool toAltar = std::abs(p.x()-108400.f)<800.f && std::abs(p.y())<800.f && p.z()>=1000 && p.z()<1800.f;
-		if (!toBoss && !toTemple && !toSanctum && !toAltar) return;
+		const bool toMini = std::abs(p.x()+3282.f)<800.f && std::abs(p.y()-3200.f)<800.f && p.z()>=0 && p.z()<3000.f;
+  const bool toTown = std::abs(p.x()-10400.f)<800.f && std::abs(p.y()+5750.f)<800.f && p.z()>=0 && p.z()<3000.f;
+  if (!toBoss && !toTemple && !toSanctum && !toAltar && !toMini && !toTown) return;
 		const bool atMini = std::abs(self.pos().x()+6400.f)<5000.f && std::abs(self.pos().y()-1400.f)<5000.f;
 		const bool atBoss = std::abs(self.pos().x()-25500.f)<5000.f && std::abs(self.pos().y()-11000.f)<5000.f;
 		const bool atTemple = std::abs(self.pos().x()-100450.f)<1500.f && std::abs(self.pos().y()-1250.f)<1500.f;
 		const bool atAltar = std::abs(self.pos().x()-109500.f)<2200.f && std::abs(self.pos().y())<2000.f;
 		const bool atSanctum = self.pos().x()>144500.f && self.pos().x()<155500.f && std::abs(self.pos().y())<5500.f;
-		const bool atSource = toSanctum ? atAltar : toAltar ? atSanctum : toTemple ? atBoss : (atMini || atTemple);
+		const bool atTownPortal = std::abs(self.pos().x()-11900.f)<1600.f && std::abs(self.pos().y()+1350.f)<1600.f;
+  const bool atSource = toMini ? atTownPortal : toTown ? atSanctum : toSanctum ? atAltar : toAltar ? atSanctum : toTemple ? atBoss : (atMini || atTemple);
 		if (!atSource && DistanceSquared(self.pos(),p)>1200.f*1200.f) return;
 		_portalRequestTimes[id] = now + 3000;
   const uint64 serial=NextPortalSerial();
+  _answeredPortals[id]=serial; // Never replay an older offer after initiating a later journey.
   for(const auto& DestinationRoom:GRoomManager.GetRoomsSnapshot())DestinationRoom->DoAsync(&Room::DeliverPortalFollow,id,self.leader_id(),serial,now+30000,p,ResolveBossGroupKey(id));
 		SendPartySnapshot();
 	}

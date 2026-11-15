@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Protocol.pb.h"
@@ -49,6 +49,7 @@ public:
 	void BeginCameraLook();
 	void EndCameraLook();
 	void CloseMenu();
+	void ShowMemberMenu(int64 InMemberId);
 	void RequestPortalFollow(const FVector& InDestination);
 	void RespondPortalFollow(bool InAccept);
 	TArray<FS1PartyMember> GetPartyMembers() const;

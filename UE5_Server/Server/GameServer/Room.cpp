@@ -39,6 +39,14 @@ bool HasPartyMembership(uint64 Leader,uint64 Id)
  auto& Directory=Parties();std::lock_guard<std::mutex> Guard(Directory.Lock);
  auto It=Directory.Members.find(Leader);return It!=Directory.Members.end() && It->second.count(Id)!=0;
 }
+bool KickPartyMembership(uint64 InLeader, uint64 InMember)
+{
+ auto& Directory=Parties();std::lock_guard<std::mutex> Guard(Directory.Lock);
+ auto Group=Directory.Members.find(InLeader);
+ if(InLeader==InMember || Group==Directory.Members.end() || !Group->second.count(InLeader) || !Group->second.erase(InMember))return false;
+ Directory.States.erase(InMember);
+ return true;
+}
 void RemovePartyMembership(uint64 Id)
 {
  auto& Directory=Parties();std::lock_guard<std::mutex> Guard(Directory.Lock);
@@ -523,10 +531,15 @@ void Room::ForgetPartyMember(uint64 Id,bool Leader)
 {
  for(auto& Entry:_partyActors)
  {
+  if(Entry.first==Id && !HasPartyMembership(Entry.second.leader_id(),Id))
+  {
+   Entry.second.set_leader_id(0);
+   if(Entry.second.ai())Entry.second.set_owner_id(0);
+  }
   if(Leader && Entry.second.leader_id()==Id && !HasPartyMembership(Id,Entry.first))Entry.second.set_leader_id(0);
   if(Entry.second.ai() && Entry.second.owner_id()==Id && !HasPartyMembership(Id,Entry.first))Entry.second.set_owner_id(0);
  }
- _partyInvites.erase(Id);_portalInvites.erase(Id);
+ _partyInvites.erase(Id);_portalInvites.erase(Id);_portalTransfers.erase(Id);
  for(auto It=_portalOffers.begin();It!=_portalOffers.end();)if(It->second.sender==Id || (Leader && It->second.leader==Id))It=_portalOffers.erase(It);else ++It;
  for(auto It=_portalInvites.begin();It!=_portalInvites.end();)if(It->second.sender==Id)It=_portalInvites.erase(It);else ++It;
  SendPartySnapshot();
@@ -547,6 +560,9 @@ void Room::DeliverPortalFollow(uint64 Sender,uint64 Leader,uint64 Serial,uint64 
   PortalInvite Invite{Serial,Sender,Leader,Expires,Destination,PartyKey};Invite.destination.set_y(Destination.y()+(++Offset-2)*150.f);
   if(Member.ai())
   {
+   // Reject decisions computed before this teleport, even for same-room portals.
+   _aiPending=0;_aiReply.Clear();_pveCasts.erase(Entry.first);_partyCasting.erase(Entry.first);
+   _answeredPortals[Entry.first]=Serial;
    Member.mutable_pos()->CopyFrom(Invite.destination);Member.mutable_pos()->set_object_id(Entry.first);
    auto& Transfer=_portalTransfers[Entry.first];Transfer.set_actor_id(Entry.first);Transfer.set_serial(Serial);Transfer.mutable_destination()->CopyFrom(Member.pos());
    if(MapRoomForX(Member.pos().x())!=static_cast<uint32>(_mapType) && _transferQueued.insert(Entry.first).second)DoAsync(&Room::TransferActor,Entry.first);

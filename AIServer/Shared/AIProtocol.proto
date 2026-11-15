@@ -1,0 +1,17 @@
+syntax = "proto3";
+package AIProtocol;
+import "Protocol.proto";
+import "Struct.proto";
+message Hello { uint32 version=1; uint64 world_hash=2; }
+message MonsterInput { Protocol.PveSpawn config=1; Protocol.PveEntity state=2; uint64 ready=3; uint32 step=4; bool charging=5; }
+message ActorInput { Protocol.PartyActor actor=1; bool arena=2; uint64 opponent=3; bool can_act=4; bool casting=5; repeated uint64 ready=6; }
+message NpcRoute { repeated Protocol.PosInfo points=1; }
+message NpcDefinition { uint64 id=1; uint32 role=2; uint32 style=3; Protocol.PosInfo home=4; repeated NpcRoute routes=5; }
+message TownData { repeated NpcDefinition residents=1; }
+message WorldFrame { uint64 frame=1; uint64 now=2; float dt=3; uint32 chunk=4; bool final_chunk=5; repeated MonsterInput monsters=6; repeated ActorInput actors=7; repeated Protocol.NpcEntity npcs=8; repeated ProjectileInput projectiles=9; }
+enum Action { IDLE=0; MOVE=1; ATTACK=2; RESET=3; }
+message Decision { uint64 id=1; uint32 kind=2; uint64 generation=3; Protocol.PosInfo pos=4; Action action=5; uint64 target=6; uint32 skill=7; }
+message DecisionFrame { uint64 frame=1; uint32 chunk=2; bool final_chunk=3; repeated Decision decisions=4; double compute_ms=5; }
+
+// Immutable launch identity plus current target snapshot, scoped to this room connection.
+message ProjectileInput { uint64 id=1; Protocol.PosInfo origin=2; Protocol.PosInfo target=3; float speed=4; float radius=5; uint64 launched=6; uint64 expires=7; uint32 travel_ms=8; }

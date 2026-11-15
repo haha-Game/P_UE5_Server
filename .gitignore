@@ -1,0 +1,44 @@
+# Work logs, scratch scripts and original asset sources
+/.scratch/
+/Asset/
+
+# Unreal generated outputs (keep Content, Config, Source and project files)
+**/Binaries/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+
+# Asset payload excluded intentionally; local files remain on disk
+/S1/S1/S1/Content/Asset/
+
+# IDE state and generated compiler output
+**/.vs/
+**/__pycache__/
+*.pyc
+*.obj
+*.pch
+*.ilk
+*.idb
+*.iobj
+*.ipdb
+*.tlog
+*.log
+*.binlog
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+*.rsuser
+
+# Local credentials / environment overrides
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Existing per-project .gitignore rules remain in effect.
+# Do not globally ignore .sln, .vcxproj, .lib or .exe:
+# server solutions, bundled protobuf libraries and protoc are build inputs.
+
+# Generated Unreal solution (regenerate from S1.uproject)
+/S1/S1/S1/*.slnx

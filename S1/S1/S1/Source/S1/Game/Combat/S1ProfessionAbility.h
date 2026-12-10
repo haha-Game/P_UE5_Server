@@ -10,6 +10,7 @@ class UMaterialInstanceDynamic;
 
 /** Weapon attacks use one explicit victim; only slots 7 and 8 enumerate an area. */
 UCLASS()
+
 class S1_API AS1ProfessionAbility : public AActor
 {
 	GENERATED_BODY()
@@ -18,8 +19,10 @@ public:
 	uint64 NetworkProjectileId = 0;
 	void ConfirmImpact(const FVector& InPoint);
 	bool NetworkImpactConfirmed = false;
-	void Initialize(ES1Profession InProfession, int32 InSlot, const FS1SkillDefinition& InSkill, AActor* InTarget, const FVector& InPoint, bool InApplyDamage);
+	void Initialize(ES1Profession InProfession, int32 InSlot, const FS1SkillDefinition& InSkill, AActor* InTarget,
+					const FVector& InPoint, bool InApplyDamage);
 	virtual void Tick(float DeltaSeconds) override;
+
 private:
 	void HitTarget(AActor* InActor, float InDamage);
 	void Pulse();

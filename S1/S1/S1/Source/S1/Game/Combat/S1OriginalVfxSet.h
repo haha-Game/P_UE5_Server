@@ -5,6 +5,7 @@
 
 class UNiagaraSystem;
 USTRUCT(BlueprintType)
+
 struct FS1OriginalVfxEmitter
 {
 	GENERATED_BODY()
@@ -15,6 +16,7 @@ struct FS1OriginalVfxEmitter
 };
 
 UCLASS(BlueprintType)
+
 class S1_API US1OriginalVfxSet : public UDataAsset
 {
 	GENERATED_BODY()

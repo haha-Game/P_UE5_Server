@@ -14,6 +14,7 @@ class UMaterialInstanceDynamic;
 class US1OriginalVfxSet;
 
 USTRUCT(BlueprintType)
+
 struct FS1SkillDefinition
 {
 	GENERATED_BODY()
@@ -32,7 +33,8 @@ struct FS1SkillDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<US1OriginalVfxSet> OriginalVfx;
 };
 
-UCLASS(ClassGroup=(Combat), meta=(BlueprintSpawnableComponent))
+UCLASS(ClassGroup = (Combat), meta = (BlueprintSpawnableComponent))
+
 class S1_API US1SkillComponent : public UActorComponent
 {
 	GENERATED_BODY()
@@ -43,43 +45,65 @@ public:
 	void BindInput(UInputComponent* InInput);
 	void SelectTarget();
 	void CancelCast();
-	void BeginNetworkCast(int32 InSlot,AActor* InTarget);
+	void BeginNetworkCast(int32 InSlot, AActor* InTarget);
 	void ReleaseNetworkCast(const FVector& InPoint);
 	void CancelNetworkCast();
-	void ApplyNetworkCooldown(int32 InSlot,float InSkillRemaining,float InGlobalRemaining);
+	void ApplyNetworkCooldown(int32 InSlot, float InSkillRemaining, float InGlobalRemaining);
 	void ShowCastFailure(const FString& InReason);
 	void CastArenaSkill(int32 InSlot, AActor* InTarget);
 	UFUNCTION(BlueprintPure) bool IsCasting() const;
-	UFUNCTION(BlueprintPure) float GetCastDuration() const { return CastDuration; }
+
+	UFUNCTION(BlueprintPure) float GetCastDuration() const
+	{
+		return CastDuration;
+	}
+
 	UFUNCTION(BlueprintPure) float GetCastRemaining() const;
 	UFUNCTION(BlueprintCallable) bool TryCast(int32 InSlot);
 	void CastAtTarget(int32 InSlot, const FVector& InTarget, bool InApplyDamage);
 	// Skin IDs follow the existing custom party packet: Apple 0, Rabbit 1, Banana 2, Tree 3.
 	UFUNCTION(BlueprintCallable) void ConfigureProfession(int32 InSkin);
-	UFUNCTION(BlueprintPure) int32 GetProfession() const { return S1ProfessionIndex(Profession); }
-	UFUNCTION(BlueprintPure) ES1Profession GetProfessionType() const { return Profession; }
-	UFUNCTION(BlueprintCallable) void SetProfession(ES1Profession InProfession) { ConfigureProfession(S1ProfessionIndex(InProfession)); }
+
+	UFUNCTION(BlueprintPure) int32 GetProfession() const
+	{
+		return S1ProfessionIndex(Profession);
+	}
+
+	UFUNCTION(BlueprintPure) ES1Profession GetProfessionType() const
+	{
+		return Profession;
+	}
+
+	UFUNCTION(BlueprintCallable) void SetProfession(ES1Profession InProfession)
+	{
+		ConfigureProfession(S1ProfessionIndex(InProfession));
+	}
+
 	UFUNCTION(BlueprintPure) float GetCombatRange() const;
-	UFUNCTION(BlueprintPure, Category="Combat|Targeting") bool IsTargetInSkillRange(AActor* InTarget, int32 InSlot) const;
+	UFUNCTION(BlueprintPure, Category = "Combat|Targeting")
+	bool IsTargetInSkillRange(AActor* InTarget, int32 InSlot) const;
 	UFUNCTION(BlueprintCallable) void CastApprovedAtTarget(int32 InSlot, const FVector& InTarget, bool InApplyDamage);
 	float GetProfessionAnimationTime(float InAge) const;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Skills") TArray<FS1SkillDefinition> Skills;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Skills") float Mana = 400.f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Skills") float MaxMana = 400.f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Skills") float ManaRegeneration = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skills") TArray<FS1SkillDefinition> Skills;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Skills") float Mana = 400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skills") float MaxMana = 400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skills") float ManaRegeneration = 18.f;
 	UFUNCTION(BlueprintPure) float GetCooldownRemaining(int32 InSlot) const;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Casting") float LastCastStart = -100.f;
-	UPROPERTY(EditDefaultsOnly, Category="Casting") TObjectPtr<UStaticMesh> StaffMesh;
-	UPROPERTY(EditDefaultsOnly, Category="Casting") TSubclassOf<UAnimInstance> CastLayerClass;
-	UPROPERTY(EditDefaultsOnly, Category="Casting") FRotator StaffGripRotation = FRotator(26, 165, -166);
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Casting") float LastCastStart = -100.f;
+	UPROPERTY(EditDefaultsOnly, Category = "Casting") TObjectPtr<UStaticMesh> StaffMesh;
+	UPROPERTY(EditDefaultsOnly, Category = "Casting") TSubclassOf<UAnimInstance> CastLayerClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Casting") FRotator StaffGripRotation = FRotator(26, 165, -166);
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Staff;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
+							   FActorComponentTickFunction* ThisTickFunction) override;
+
 private:
-	bool NetworkCast=false;
-	bool NetworkRelease=false;
+	bool NetworkCast = false;
+	bool NetworkRelease = false;
 	UPROPERTY(VisibleInstanceOnly) ES1Profession Profession = ES1Profession::Mage;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Offhand;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Quiver;
@@ -95,7 +119,7 @@ private:
 	float CastDuration = .42f;
 	bool RequiresTarget = false;
 	bool PendingCastCost = false;
-	bool ArenaApprovedCast=false;
+	bool ArenaApprovedCast = false;
 	bool ApprovedAICast = false;
 	FVector CastStartLocation = FVector::ZeroVector;
 	bool HasCastMovement() const;

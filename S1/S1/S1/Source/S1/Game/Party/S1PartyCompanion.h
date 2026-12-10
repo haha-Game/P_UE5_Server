@@ -12,6 +12,7 @@ class UTextRenderComponent;
 struct FS1PartyMember;
 
 UCLASS()
+
 class S1_API AS1PartyCompanion : public AS1Player
 {
 	GENERATED_BODY()
@@ -20,15 +21,16 @@ public:
 	void Configure(const FS1PartyMember& InMember, bool InSimulate);
 	virtual void Tick(float DeltaSeconds) override;
 	void Think(float DeltaSeconds);
-	void ApplyArenaMotion(const FVector& InPosition,float InYaw,bool InTeleport,bool InActive);
+	void ApplyArenaMotion(const FVector& InPosition, float InYaw, bool InTeleport, bool InActive);
 	void CastApproved(int32 InSlot, const FVector& InTarget);
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Party") int64 PartyActorId = 0;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Party") int64 LeaderId = 0;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Party") int32 Skin = 1;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Party") bool Simulate = false;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Party") int64 PartyActorId = 0;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Party") int64 LeaderId = 0;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Party") int32 Skin = 1;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Party") bool Simulate = false;
 	FVector RemoteLocation = FVector::ZeroVector;
 	float RemoteYaw = 0.f;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<US1SkillComponent> Skills;
+
 private:
 	UPROPERTY() TArray<TObjectPtr<USkeletalMesh>> SkinMeshes;
 	UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Idles;
@@ -36,7 +38,14 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> Playing;
 	UPROPERTY() TSubclassOf<UAnimInstance> LocomotionClass;
 	UPROPERTY() TObjectPtr<UTextRenderComponent> Nameplate;
-	struct FArenaMotionSample { double Time=0; FVector Position=FVector::ZeroVector; float Yaw=0; };
+
+	struct FArenaMotionSample
+	{
+		double Time = 0;
+		FVector Position = FVector::ZeroVector;
+		float Yaw = 0;
+	};
+
 	TArray<FArenaMotionSample> ArenaSamples;
 	FNetworkMotionBuffer FieldMotion;
 	FNetworkGroundPresentation FieldGround;
@@ -50,6 +59,7 @@ private:
 };
 
 UCLASS()
+
 class S1_API AS1PartyAIController : public AAIController
 {
 	GENERATED_BODY()
@@ -58,6 +68,7 @@ protected:
 };
 
 UCLASS()
+
 class S1_API US1PartyBehaviorTask : public UBTTaskNode
 {
 	GENERATED_BODY()

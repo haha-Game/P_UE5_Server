@@ -10,9 +10,11 @@ namespace S1Targeting
 
 	inline bool IsInRange(const AActor* InViewer, const AActor* InTarget)
 	{
-		if (!IsValid(InViewer) || !IsValid(InTarget)) return false;
+		if (!IsValid(InViewer) || !IsValid(InTarget))
+			return false;
 		const ACharacter* Character = Cast<ACharacter>(InTarget);
 		const float Radius = Character ? Character->GetCapsuleComponent()->GetScaledCapsuleRadius() : 0.f;
-		return FVector::DistSquared(InViewer->GetActorLocation(), InTarget->GetActorLocation()) <= FMath::Square(MaxRange + Radius);
+		return FVector::DistSquared(InViewer->GetActorLocation(), InTarget->GetActorLocation()) <=
+			   FMath::Square(MaxRange + Radius);
 	}
 }

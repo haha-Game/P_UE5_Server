@@ -1,6 +1,5 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Network/NetworkWorker.h"
 #include "Sockets.h"
 #include "Serialization/ArrayWriter.h"
@@ -13,7 +12,6 @@ RecvWorker::RecvWorker(FSocket* Socket, TSharedPtr<class PacketSession> Session)
 
 RecvWorker::~RecvWorker()
 {
-
 }
 
 bool RecvWorker::Init()
@@ -47,13 +45,17 @@ uint32 RecvWorker::Run()
 
 void RecvWorker::Exit()
 {
-
 }
 
 void RecvWorker::Destroy()
 {
 	Running = false;
-	if (Thread) { Thread->WaitForCompletion(); delete Thread; Thread = nullptr; }
+	if (Thread)
+	{
+		Thread->WaitForCompletion();
+		delete Thread;
+		Thread = nullptr;
+	}
 }
 
 bool RecvWorker::ReceivePacket(TArray<uint8>& OutPacket)
@@ -123,7 +125,6 @@ SendWorker::SendWorker(FSocket* Socket, TSharedPtr<PacketSession> Session) : Soc
 
 SendWorker::~SendWorker()
 {
-
 }
 
 bool SendWorker::Init()
@@ -155,7 +156,6 @@ uint32 SendWorker::Run()
 
 void SendWorker::Exit()
 {
-
 }
 
 bool SendWorker::SendPacket(SendBufferRef SendBuffer)
@@ -169,7 +169,12 @@ bool SendWorker::SendPacket(SendBufferRef SendBuffer)
 void SendWorker::Destroy()
 {
 	Running = false;
-	if (Thread) { Thread->WaitForCompletion(); delete Thread; Thread = nullptr; }
+	if (Thread)
+	{
+		Thread->WaitForCompletion();
+		delete Thread;
+		Thread = nullptr;
+	}
 }
 
 bool SendWorker::SendDesiredBytes(const uint8* Buffer, int32 Size)

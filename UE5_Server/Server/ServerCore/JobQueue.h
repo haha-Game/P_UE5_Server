@@ -15,8 +15,7 @@ public:
 		Push(make_shared<Job>(std::move(callback)));
 	}
 
-	template<typename T, typename Ret, typename... Args>
-	void DoAsync(Ret(T::*memFunc)(Args...), Args... args)
+	template <typename T, typename Ret, typename... Args> void DoAsync(Ret (T::*memFunc)(Args...), Args... args)
 	{
 		shared_ptr<T> owner = static_pointer_cast<T>(shared_from_this());
 		Push(make_shared<Job>(owner, memFunc, std::forward<Args>(args)...));
@@ -28,22 +27,24 @@ public:
 		GJobTimer->Reserve(tickAfter, shared_from_this(), job);
 	}
 
-	template<typename T, typename Ret, typename... Args>
-	void DoTimer(uint64 tickAfter, Ret(T::* memFunc)(Args...), Args... args)
+	template <typename T, typename Ret, typename... Args>
+	void DoTimer(uint64 tickAfter, Ret (T::*memFunc)(Args...), Args... args)
 	{
 		shared_ptr<T> owner = static_pointer_cast<T>(shared_from_this());
 		JobRef job = make_shared<Job>(owner, memFunc, std::forward<Args>(args)...);
 		GJobTimer->Reserve(tickAfter, shared_from_this(), job);
 	}
 
-	void					ClearJobs() { _jobs.Clear(); }
+	void ClearJobs()
+	{
+		_jobs.Clear();
+	}
 
 public:
 	virtual void Push(JobRef job, bool pushOnly = false);
-	void					Execute();
+	void Execute();
 
 protected:
-	LockQueue<JobRef>		_jobs;
-	atomic<int32>			_jobCount = 0;
+	LockQueue<JobRef> _jobs;
+	atomic<int32> _jobCount = 0;
 };
-

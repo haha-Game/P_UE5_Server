@@ -8,6 +8,7 @@ class UProgressBar;
 class UTextBlock;
 
 UCLASS()
+
 class S1_API UMonsterStatusWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -15,9 +16,11 @@ public:
 	void SetHealth(float InHealth, float InMaxHealth);
 	void ShowDamage(float InDamage);
 	void ClearDamage();
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
 private:
 	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> Canvas;
 	UPROPERTY(Transient) TObjectPtr<UProgressBar> HealthBar;

@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Network/PacketSession.h"
 #include "NetworkWorker.h"
 #include "Sockets.h"
@@ -57,4 +56,3 @@ void PacketSession::Disconnect()
 		SendWorkerThread = nullptr;
 	}
 }
-

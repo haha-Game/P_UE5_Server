@@ -91,7 +91,7 @@ bool Session::RegisterConnect()
 	if (SocketUtils::SetReuseAddress(_socket, true) == false)
 		return false;
 
-	if (SocketUtils::BindAnyAddress(_socket, 0/*남는거*/) == false)
+	if (SocketUtils::BindAnyAddress(_socket, 0 /*남는거*/) == false)
 		return false;
 
 	_connectEvent.Init();
@@ -99,7 +99,8 @@ bool Session::RegisterConnect()
 
 	DWORD numOfBytes = 0;
 	SOCKADDR_IN sockAddr = GetService()->GetNetAddress().GetSockAddr();
-	if (false == SocketUtils::ConnectEx(_socket, reinterpret_cast<SOCKADDR*>(&sockAddr), sizeof(sockAddr), nullptr, 0, &numOfBytes, &_connectEvent))
+	if (false == SocketUtils::ConnectEx(_socket, reinterpret_cast<SOCKADDR*>(&sockAddr), sizeof(sockAddr), nullptr, 0,
+										&numOfBytes, &_connectEvent))
 	{
 		int32 errorCode = ::WSAGetLastError();
 		if (errorCode != WSA_IO_PENDING)
@@ -144,7 +145,7 @@ void Session::RegisterRecv()
 
 	DWORD numOfBytes = 0;
 	DWORD flags = 0;
-	if (SOCKET_ERROR == ::WSARecv(_socket, &wsaBuf, 1, OUT &numOfBytes, OUT &flags, &_recvEvent, nullptr))
+	if (SOCKET_ERROR == ::WSARecv(_socket, &wsaBuf, 1, OUT & numOfBytes, OUT & flags, &_recvEvent, nullptr))
 	{
 		int32 errorCode = ::WSAGetLastError();
 		if (errorCode != WSA_IO_PENDING)
@@ -192,13 +193,14 @@ void Session::RegisterSend()
 	}
 
 	DWORD numOfBytes = 0;
-	if (SOCKET_ERROR == ::WSASend(_socket, wsaBufs.data(), static_cast<DWORD>(wsaBufs.size()), OUT &numOfBytes, 0, &_sendEvent, nullptr))
+	if (SOCKET_ERROR == ::WSASend(_socket, wsaBufs.data(), static_cast<DWORD>(wsaBufs.size()), OUT & numOfBytes, 0,
+								  &_sendEvent, nullptr))
 	{
 		int32 errorCode = ::WSAGetLastError();
 		if (errorCode != WSA_IO_PENDING)
 		{
 			HandleError(errorCode);
-			_sendEvent.owner = nullptr; // RELEASE_REF
+			_sendEvent.owner = nullptr;		// RELEASE_REF
 			_sendEvent.sendBuffers.clear(); // RELEASE_REF
 			_sendRegistered.store(false);
 		}
@@ -213,7 +215,8 @@ void Session::ProcessConnect()
 	const BOOL Succeeded = ::WSAGetOverlappedResult(_socket, &_connectEvent, &Bytes, FALSE, &Flags);
 	_connectEvent.owner = nullptr; // RELEASE_REF
 	// Failed ConnectEx completions must not become live service sessions.
-	if (!ServiceOwner || !Succeeded || ::setsockopt(_socket, SOL_SOCKET, SO_UPDATE_CONNECT_CONTEXT, nullptr, 0) == SOCKET_ERROR)
+	if (!ServiceOwner || !Succeeded ||
+		::setsockopt(_socket, SOL_SOCKET, SO_UPDATE_CONNECT_CONTEXT, nullptr, 0) == SOCKET_ERROR)
 	{
 		OnDisconnected();
 		return;
@@ -236,7 +239,8 @@ void Session::ProcessDisconnect()
 	_disconnectEvent.owner = nullptr; // RELEASE_REF
 
 	OnDisconnected(); // 컨텐츠 코드에서 재정의
-	if (auto ServiceOwner = GetService()) ServiceOwner->ReleaseSession(GetSessionRef());
+	if (auto ServiceOwner = GetService())
+		ServiceOwner->ReleaseSession(GetSessionRef());
 }
 
 void Session::ProcessRecv(int32 numOfBytes)
@@ -262,7 +266,7 @@ void Session::ProcessRecv(int32 numOfBytes)
 		Disconnect(L"OnRead Overflow");
 		return;
 	}
-	
+
 	// 커서 정리
 	_recvBuffer.Clean();
 
@@ -272,7 +276,7 @@ void Session::ProcessRecv(int32 numOfBytes)
 
 void Session::ProcessSend(int32 numOfBytes)
 {
-	_sendEvent.owner = nullptr; // RELEASE_REF
+	_sendEvent.owner = nullptr;		// RELEASE_REF
 	_sendEvent.sendBuffers.clear(); // RELEASE_REF
 
 	if (numOfBytes == 0)

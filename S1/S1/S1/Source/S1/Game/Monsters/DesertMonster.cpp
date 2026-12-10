@@ -22,8 +22,6 @@
 #include "Game/UI/MonsterStatusWidget.h"
 #include "GameFramework/PlayerController.h"
 
-
-
 namespace DesertMonsterKeys
 {
 	const FName Target(TEXT("TargetActor"));
@@ -63,9 +61,14 @@ ADesertMonster::ADesertMonster()
 void ADesertMonster::BeginPlay()
 {
 	Super::BeginPlay();
-	if(US1PveSubsystem::Enabled(GetWorld()) && !NetworkId){Destroy();return;}
+	if (US1PveSubsystem::Enabled(GetWorld()) && !NetworkId)
+	{
+		Destroy();
+		return;
+	}
 	HomeLocation = GetActorLocation();
-	if (US1HealthComponent* Health = FindComponentByClass<US1HealthComponent>()) Health->OnHealthChanged.AddUniqueDynamic(this, &ADesertMonster::HandleHealthChanged);
+	if (US1HealthComponent* Health = FindComponentByClass<US1HealthComponent>())
+		Health->OnHealthChanged.AddUniqueDynamic(this, &ADesertMonster::HandleHealthChanged);
 	SetAnimation(IdleAnimation, true);
 	StatusDisplay->SetRelativeLocation(FVector(0, 0, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() + 55.f));
 	SetStatusVisible(false);
@@ -74,7 +77,8 @@ void ADesertMonster::BeginPlay()
 	if (US1HealthComponent* Health = FindComponentByClass<US1HealthComponent>())
 	{
 		PreviousHealth = Health->Health;
-		if (UMonsterStatusWidget* Status = Cast<UMonsterStatusWidget>(StatusDisplay->GetUserWidgetObject())) Status->SetHealth(Health->Health, Health->MaxHealth);
+		if (UMonsterStatusWidget* Status = Cast<UMonsterStatusWidget>(StatusDisplay->GetUserWidgetObject()))
+			Status->SetHealth(Health->Health, Health->MaxHealth);
 	}
 }
 
@@ -85,16 +89,19 @@ void ADesertMonster::SetStatusVisible(bool InVisible)
 	if (UMonsterStatusWidget* Status = Cast<UMonsterStatusWidget>(StatusDisplay->GetUserWidgetObject()))
 	{
 		Status->SetVisibility(InVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-		if (!InVisible) Status->ClearDamage();
+		if (!InVisible)
+			Status->ClearDamage();
 	}
 }
 
 void ADesertMonster::UpdatePresentation(float InDistanceSquared, bool InBoss)
 {
-	if (Dying) return;
+	if (Dying)
+		return;
 	SetPopulationActive(InDistanceSquared < FMath::Square(9000.f));
-	const float Interval = InBoss || InDistanceSquared < FMath::Square(3000.f) ? 0.f :
-		(InDistanceSquared < FMath::Square(6000.f) ? 1.f / 30.f : .1f);
+	const float Interval = InBoss || InDistanceSquared < FMath::Square(3000.f)
+							   ? 0.f
+							   : (InDistanceSquared < FMath::Square(6000.f) ? 1.f / 30.f : .1f);
 	GetMesh()->SetComponentTickInterval(Interval);
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 }
@@ -104,10 +111,12 @@ void ADesertMonster::HandleHealthChanged(float InHealth, float InMaxHealth)
 	if (UMonsterStatusWidget* Status = Cast<UMonsterStatusWidget>(StatusDisplay->GetUserWidgetObject()))
 	{
 		Status->SetHealth(InHealth, InMaxHealth);
-		if (StatusDisplay->IsVisible()) Status->ShowDamage(FMath::Max(0.f, PreviousHealth - InHealth));
+		if (StatusDisplay->IsVisible())
+			Status->ShowDamage(FMath::Max(0.f, PreviousHealth - InHealth));
 	}
 	PreviousHealth = InHealth;
-	if (InHealth > 0 || Dying) return;
+	if (InHealth > 0 || Dying)
+		return;
 	Dying = true;
 	BeginDeath();
 }
@@ -116,7 +125,8 @@ void ADesertMonster::BeginDeath()
 {
 	if (AAIController* AI = Cast<AAIController>(GetController()))
 	{
-		if (AI->GetBrainComponent()) AI->GetBrainComponent()->StopLogic(TEXT("Monster defeated"));
+		if (AI->GetBrainComponent())
+			AI->GetBrainComponent()->StopLogic(TEXT("Monster defeated"));
 		AI->StopMovement();
 	}
 	Attacking = false;
@@ -134,18 +144,22 @@ void ADesertMonster::BeginDeath()
 
 void ADesertMonster::SetPopulationActive(bool InActive)
 {
-	if (Dying || PopulationActive == InActive) return;
+	if (Dying || PopulationActive == InActive)
+		return;
 	PopulationActive = InActive;
 	if (AAIController* AI = Cast<AAIController>(GetController()))
 	{
 		if (!InActive)
 		{
 			AI->StopMovement();
-			if (AI->GetBrainComponent()) AI->GetBrainComponent()->StopLogic(TEXT("Distant population"));
+			if (AI->GetBrainComponent())
+				AI->GetBrainComponent()->StopLogic(TEXT("Distant population"));
 		}
-		else if (US1HealthComponent* Health = FindComponentByClass<US1HealthComponent>(); !NetworkId && Health && Health->IsAlive())
+		else if (US1HealthComponent* Health = FindComponentByClass<US1HealthComponent>();
+				 !NetworkId && Health && Health->IsAlive())
 		{
-			if (AI->GetBrainComponent()) AI->GetBrainComponent()->RestartLogic();
+			if (AI->GetBrainComponent())
+				AI->GetBrainComponent()->RestartLogic();
 		}
 	}
 	if (!InActive)
@@ -167,7 +181,8 @@ void ADesertMonster::SetPopulationActive(bool InActive)
 
 void ADesertMonster::SetAnimation(UAnimSequence* InAnimation, bool InLoop)
 {
-	if (InAnimation == nullptr || CurrentAnimation == InAnimation) return;
+	if (InAnimation == nullptr || CurrentAnimation == InAnimation)
+		return;
 	CurrentAnimation = InAnimation;
 	GetMesh()->PlayAnimation(InAnimation, InLoop);
 }
@@ -175,11 +190,13 @@ void ADesertMonster::SetAnimation(UAnimSequence* InAnimation, bool InLoop)
 void ADesertMonster::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (Dying) return;
+	if (Dying)
+		return;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	APawn* Viewer = PC ? PC->GetPawn() : nullptr;
 	const float Range = StatusInRange ? 2800.f : 2400.f;
-	StatusInRange = Viewer && FVector::DistSquared(Viewer->GetActorLocation(), GetActorLocation()) < FMath::Square(Range);
+	StatusInRange =
+		Viewer && FVector::DistSquared(Viewer->GetActorLocation(), GetActorLocation()) < FMath::Square(Range);
 	bool CanShow = false;
 	if (StatusInRange && PC)
 	{
@@ -192,13 +209,15 @@ void ADesertMonster::Tick(float DeltaSeconds)
 			FCollisionQueryParams Query(SCENE_QUERY_STAT(MonsterStatusVisibility), false, this);
 			Query.AddIgnoredActor(Viewer);
 			FHitResult Hit;
-			CanShow = !GetWorld()->LineTraceSingleByObjectType(Hit, CameraLocation, Anchor, FCollisionObjectQueryParams(ECC_WorldStatic), Query);
+			CanShow = !GetWorld()->LineTraceSingleByObjectType(Hit, CameraLocation, Anchor,
+															   FCollisionObjectQueryParams(ECC_WorldStatic), Query);
 		}
 	}
 	// Require stable visibility before showing a screen-space label; never draw it through terrain.
 	StatusVisibleTime = CanShow ? StatusVisibleTime + DeltaSeconds : 0.f;
 	SetStatusVisible(CanShow && StatusVisibleTime >= .25f);
-	if (!Attacking) SetAnimation(GetVelocity().SizeSquared2D() > 100.f ? MoveAnimation : IdleAnimation, true);
+	if (!Attacking)
+		SetAnimation(GetVelocity().SizeSquared2D() > 100.f ? MoveAnimation : IdleAnimation, true);
 }
 
 float ADesertMonster::GetAttackDuration() const
@@ -208,12 +227,14 @@ float ADesertMonster::GetAttackDuration() const
 
 bool ADesertMonster::IsInAttackRange(const AActor* InTarget) const
 {
-	return IsValid(InTarget) && !ADesertTown::IsProtected(GetWorld(),InTarget->GetActorLocation()) && FVector::DistSquared(GetActorLocation(), InTarget->GetActorLocation()) <= FMath::Square(AttackRange);
+	return IsValid(InTarget) && !ADesertTown::IsProtected(GetWorld(), InTarget->GetActorLocation()) &&
+		   FVector::DistSquared(GetActorLocation(), InTarget->GetActorLocation()) <= FMath::Square(AttackRange);
 }
 
 void ADesertMonster::StartAttack()
 {
-	if (Dying) return;
+	if (Dying)
+		return;
 	Attacking = true;
 	GetCharacterMovement()->StopMovementImmediately();
 	CurrentAnimation = nullptr;
@@ -222,7 +243,8 @@ void ADesertMonster::StartAttack()
 
 void ADesertMonster::StopAttack()
 {
-	if (Dying) return;
+	if (Dying)
+		return;
 	Attacking = false;
 	CurrentAnimation = nullptr;
 	SetAnimation(IdleAnimation, true);
@@ -232,7 +254,8 @@ void ADesertMonsterController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 	ADesertMonster* Monster = Cast<ADesertMonster>(InPawn);
-	if (Monster && !Monster->NetworkId && Monster->BehaviorTree) RunBehaviorTree(Monster->BehaviorTree);
+	if (Monster && !Monster->NetworkId && Monster->BehaviorTree)
+		RunBehaviorTree(Monster->BehaviorTree);
 }
 
 UDesertMonsterSense::UDesertMonsterSense()
@@ -250,21 +273,37 @@ void UDesertMonsterSense::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* Nod
 	AAIController* Controller = OwnerComp.GetAIOwner();
 	ADesertMonster* Monster = Controller ? Cast<ADesertMonster>(Controller->GetPawn()) : nullptr;
 	UBlackboardComponent* Blackboard = OwnerComp.GetBlackboardComponent();
-	if (!Monster || !Blackboard) return;
+	if (!Monster || !Blackboard)
+		return;
 	AS1Player* Target = Cast<AS1Player>(Blackboard->GetValueAsObject(DesertMonsterKeys::Target));
-	const bool OutsideLeash = FVector::DistSquared2D(Monster->GetActorLocation(), Monster->HomeLocation) > FMath::Square(Monster->LeashRadius);
-	if (Target && (!IsValid(Target) || (Target->FindComponentByClass<US1HealthComponent>() && !Target->FindComponentByClass<US1HealthComponent>()->IsAlive()) || FVector::DistSquared(Monster->GetActorLocation(), Target->GetActorLocation()) > FMath::Square(Monster->LoseRadius) || !Controller->LineOfSightTo(Target))) Target = nullptr;
-	if (Target && ADesertTown::IsProtected(Monster->GetWorld(),Target->GetActorLocation())) Target=nullptr;
-	if (OutsideLeash) Target = nullptr;
+	const bool OutsideLeash = FVector::DistSquared2D(Monster->GetActorLocation(), Monster->HomeLocation) >
+							  FMath::Square(Monster->LeashRadius);
+	if (Target && (!IsValid(Target) ||
+				   (Target->FindComponentByClass<US1HealthComponent>() &&
+					!Target->FindComponentByClass<US1HealthComponent>()->IsAlive()) ||
+				   FVector::DistSquared(Monster->GetActorLocation(), Target->GetActorLocation()) >
+					   FMath::Square(Monster->LoseRadius) ||
+				   !Controller->LineOfSightTo(Target)))
+		Target = nullptr;
+	if (Target && ADesertTown::IsProtected(Monster->GetWorld(), Target->GetActorLocation()))
+		Target = nullptr;
+	if (OutsideLeash)
+		Target = nullptr;
 	if (!Target && !OutsideLeash)
 	{
 		float Nearest = FMath::Square(Monster->DetectionRadius);
 		for (TActorIterator<AS1Player> It(Monster->GetWorld()); It; ++It)
 		{
-			if (US1HealthComponent* Health = It->FindComponentByClass<US1HealthComponent>(); Health && !Health->IsAlive()) continue;
-			if (ADesertTown::IsProtected(Monster->GetWorld(),It->GetActorLocation())) continue;
+			if (US1HealthComponent* Health = It->FindComponentByClass<US1HealthComponent>();
+				Health && !Health->IsAlive())
+				continue;
+			if (ADesertTown::IsProtected(Monster->GetWorld(), It->GetActorLocation()))
+				continue;
 			const float Distance = FVector::DistSquared(Monster->GetActorLocation(), It->GetActorLocation());
-			if (Distance < Nearest && FVector::DistSquared2D(It->GetActorLocation(), Monster->HomeLocation) <= FMath::Square(Monster->LeashRadius) && Controller->LineOfSightTo(*It))
+			if (Distance < Nearest &&
+				FVector::DistSquared2D(It->GetActorLocation(), Monster->HomeLocation) <=
+					FMath::Square(Monster->LeashRadius) &&
+				Controller->LineOfSightTo(*It))
 			{
 				Target = *It;
 				Nearest = Distance;
@@ -285,14 +324,16 @@ EBTNodeResult::Type UDesertMonsterTask::ExecuteTask(UBehaviorTreeComponent& Owne
 {
 	AAIController* Controller = OwnerComp.GetAIOwner();
 	ADesertMonster* Monster = Controller ? Cast<ADesertMonster>(Controller->GetPawn()) : nullptr;
-	if (!Monster) return EBTNodeResult::Failed;
+	if (!Monster)
+		return EBTNodeResult::Failed;
 	Elapsed = 0.f;
 	RetryTime = 0.f;
 	HitApplied = false;
 	if (Action == EDesertMonsterAction::Attack)
 	{
 		AttackTarget = Cast<AActor>(OwnerComp.GetBlackboardComponent()->GetValueAsObject(DesertMonsterKeys::Target));
-		if (!Monster->IsInAttackRange(AttackTarget.Get())) return EBTNodeResult::Failed;
+		if (!Monster->IsInAttackRange(AttackTarget.Get()))
+			return EBTNodeResult::Failed;
 		Controller->StopMovement();
 		Controller->SetFocus(AttackTarget.Get());
 		FRotator Facing = (AttackTarget->GetActorLocation() - Monster->GetActorLocation()).Rotation();
@@ -304,9 +345,14 @@ EBTNodeResult::Type UDesertMonsterTask::ExecuteTask(UBehaviorTreeComponent& Owne
 		Controller->ClearFocus(EAIFocusPriority::Gameplay);
 		UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(Monster->GetWorld());
 		FNavLocation Destination;
-		const FVector Origin = FVector::DistSquared2D(Monster->GetActorLocation(), Monster->HomeLocation) > FMath::Square(Monster->PatrolRadius * 1.5f) ? Monster->HomeLocation : Monster->GetActorLocation();
-		if (Navigation && Navigation->GetRandomReachablePointInRadius(Origin, Monster->PatrolRadius, Destination)) Controller->MoveToLocation(Destination.Location, 65.f);
-		else Controller->MoveToLocation(Monster->HomeLocation, 65.f);
+		const FVector Origin = FVector::DistSquared2D(Monster->GetActorLocation(), Monster->HomeLocation) >
+									   FMath::Square(Monster->PatrolRadius * 1.5f)
+								   ? Monster->HomeLocation
+								   : Monster->GetActorLocation();
+		if (Navigation && Navigation->GetRandomReachablePointInRadius(Origin, Monster->PatrolRadius, Destination))
+			Controller->MoveToLocation(Destination.Location, 65.f);
+		else
+			Controller->MoveToLocation(Monster->HomeLocation, 65.f);
 	}
 	return EBTNodeResult::InProgress;
 }
@@ -315,14 +361,19 @@ void UDesertMonsterTask::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* Node
 {
 	AAIController* Controller = OwnerComp.GetAIOwner();
 	ADesertMonster* Monster = Controller ? Cast<ADesertMonster>(Controller->GetPawn()) : nullptr;
-	if (!Monster) { FinishLatentTask(OwnerComp, EBTNodeResult::Failed); return; }
+	if (!Monster)
+	{
+		FinishLatentTask(OwnerComp, EBTNodeResult::Failed);
+		return;
+	}
 	Elapsed += DeltaSeconds;
 	if (Action == EDesertMonsterAction::Attack)
 	{
 		if (!HitApplied && Elapsed >= Monster->GetAttackDuration() * 0.46f)
 		{
 			HitApplied = true;
-			if (Monster->IsInAttackRange(AttackTarget.Get()) && Controller->LineOfSightTo(AttackTarget.Get())) UGameplayStatics::ApplyDamage(AttackTarget.Get(), Monster->AttackDamage, Controller, Monster, nullptr);
+			if (Monster->IsInAttackRange(AttackTarget.Get()) && Controller->LineOfSightTo(AttackTarget.Get()))
+				UGameplayStatics::ApplyDamage(AttackTarget.Get(), Monster->AttackDamage, Controller, Monster, nullptr);
 		}
 		if (Elapsed >= Monster->GetAttackDuration() + Monster->AttackCooldown)
 		{
@@ -333,15 +384,21 @@ void UDesertMonsterTask::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* Node
 	else if (Action == EDesertMonsterAction::Chase)
 	{
 		AActor* Target = Cast<AActor>(OwnerComp.GetBlackboardComponent()->GetValueAsObject(DesertMonsterKeys::Target));
-		if (!IsValid(Target)) { FinishLatentTask(OwnerComp, EBTNodeResult::Failed); return; }
+		if (!IsValid(Target))
+		{
+			FinishLatentTask(OwnerComp, EBTNodeResult::Failed);
+			return;
+		}
 		RetryTime -= DeltaSeconds;
 		if (RetryTime <= 0.f)
 		{
 			Controller->SetFocus(Target);
-			Controller->MoveToActor(Target, FMath::Max(20.f, Monster->AttackRange - 140.f), true, true, true, nullptr, false);
+			Controller->MoveToActor(Target, FMath::Max(20.f, Monster->AttackRange - 140.f), true, true, true, nullptr,
+									false);
 			RetryTime = 0.5f;
 		}
-		if (Elapsed > 8.f) FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
+		if (Elapsed > 8.f)
+			FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
 	}
 	else if (Elapsed > 12.f || (Elapsed > 2.f && Controller->GetMoveStatus() != EPathFollowingStatus::Moving))
 	{
@@ -357,7 +414,8 @@ EBTNodeResult::Type UDesertMonsterTask::AbortTask(UBehaviorTreeComponent& OwnerC
 	{
 		Controller->StopMovement();
 		Controller->ClearFocus(EAIFocusPriority::Gameplay);
-		if (ADesertMonster* Monster = Cast<ADesertMonster>(Controller->GetPawn())) Monster->StopAttack();
+		if (ADesertMonster* Monster = Cast<ADesertMonster>(Controller->GetPawn()))
+			Monster->StopAttack();
 	}
 	AttackTarget.Reset();
 	return EBTNodeResult::Aborted;

@@ -13,8 +13,8 @@ public:
 	ThreadManager();
 	~ThreadManager();
 
-	void	Launch(function<void(void)> callback);
-	void	Join();
+	void Launch(function<void(void)> callback);
+	void Join();
 
 	static void InitTLS();
 	static void DestroyTLS();
@@ -23,7 +23,6 @@ public:
 	static void DistributeReservedJobs();
 
 private:
-	mutex			_lock;
-	vector<thread>	_threads;
+	mutex _lock;
+	vector<thread> _threads;
 };
-

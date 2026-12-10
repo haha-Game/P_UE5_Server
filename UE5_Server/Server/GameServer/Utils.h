@@ -4,8 +4,7 @@
 class Utils
 {
 public:
-	template<typename T>
-	static T GetRandom(T min, T max)
+	template <typename T> static T GetRandom(T min, T max)
 	{
 		// 시드값을 얻기 위한 random_device 생성.
 		std::random_device randomDevice;
@@ -25,4 +24,3 @@ public:
 		}
 	}
 };
-

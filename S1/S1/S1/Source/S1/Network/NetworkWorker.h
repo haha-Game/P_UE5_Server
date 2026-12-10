@@ -41,7 +41,7 @@ public:
 	virtual void Exit() override;
 
 	void Destroy();
-	
+
 private:
 	bool ReceivePacket(TArray<uint8>& OutPacket);
 	bool ReceiveDesiredBytes(uint8* Results, int32 Size);
@@ -52,7 +52,6 @@ protected:
 	FSocket* Socket;
 	TWeakPtr<class PacketSession> SessionRef;
 };
-
 
 class S1_API SendWorker : public FRunnable
 {

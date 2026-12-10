@@ -10,6 +10,7 @@ class AS1Player;
 class PacketSession;
 
 USTRUCT(BlueprintType)
+
 struct FS1PartyMember
 {
 	GENERATED_BODY()
@@ -28,20 +29,27 @@ struct FS1PartyMember
 };
 
 UCLASS()
+
 class S1_API US1PartySubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 public:
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	virtual void Tick(float DeltaTime) override;
-	virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(US1PartySubsystem, STATGROUP_Tickables); }
+
+	virtual TStatId GetStatId() const override
+	{
+		RETURN_QUICK_DECLARE_CYCLE_STAT(US1PartySubsystem, STATGROUP_Tickables);
+	}
+
 	virtual void Deinitialize() override;
 	void ResetForRoom();
 	void ApplySnapshot(const Protocol::S_PARTY_SNAPSHOT& InPacket);
 	void ApplyCast(const Protocol::S_PARTY_CAST& InPacket);
 	static US1PartySubsystem* ForSession(const PacketSession* InSession);
-	UFUNCTION(BlueprintCallable, Category="Party") void SendAction(int32 InAction, int64 InTarget = 0);
-	UFUNCTION(BlueprintCallable, Category="Party") void RequestCast(AS1PartyCompanion* InActor, int32 InSlot, FVector InTarget);
+	UFUNCTION(BlueprintCallable, Category = "Party") void SendAction(int32 InAction, int64 InTarget = 0);
+	UFUNCTION(BlueprintCallable, Category = "Party")
+	void RequestCast(AS1PartyCompanion* InActor, int32 InSlot, FVector InTarget);
 	void RequestCancelCast(AS1PartyCompanion* InActor);
 	bool SelectUnderCursor();
 	AActor* GetSelectedTarget() const;
@@ -53,12 +61,22 @@ public:
 	void RequestPortalFollow(const FVector& InDestination);
 	void RespondPortalFollow(bool InAccept);
 	TArray<FS1PartyMember> GetPartyMembers() const;
-	int64 GetLocalId() const { return LocalId; }
-	bool IsCursorMode() const { return CursorMode; }
-	UPROPERTY(EditAnywhere, Category="Party|AI") float FollowRadius = 1200.f;
-	UPROPERTY(EditAnywhere, Category="Party|AI") float CombatRadius = 1000.f;
-	UPROPERTY(EditAnywhere, Category="Party|AI") float SkillInterval = 3.5f;
+
+	int64 GetLocalId() const
+	{
+		return LocalId;
+	}
+
+	bool IsCursorMode() const
+	{
+		return CursorMode;
+	}
+
+	UPROPERTY(EditAnywhere, Category = "Party|AI") float FollowRadius = 1200.f;
+	UPROPERTY(EditAnywhere, Category = "Party|AI") float CombatRadius = 1000.f;
+	UPROPERTY(EditAnywhere, Category = "Party|AI") float SkillInterval = 3.5f;
 	UPROPERTY(Transient) TMap<int64, FS1PartyMember> Members;
+
 private:
 	void Send(Protocol::C_PARTY_REQUEST& InPacket);
 	void RefreshHUD();

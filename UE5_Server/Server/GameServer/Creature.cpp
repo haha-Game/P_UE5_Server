@@ -8,5 +8,4 @@ Creature::Creature()
 
 Creature::~Creature()
 {
-
 }

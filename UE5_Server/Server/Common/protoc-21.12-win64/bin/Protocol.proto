@@ -6,24 +6,24 @@ import "Struct.proto";
 
 message C_LOGIN
 {
- string username = 1;
- string password = 2;
+	string username = 1;
+	string password = 2;
 }
 
 message S_LOGIN
 {
 	bool success = 1;
 	repeated ObjectInfo players = 2;
- bool administrator = 3;
+	bool administrator = 3;
 }
 
 message C_ENTER_GAME
 {
 	uint64 playerIndex = 1;
- string nickname = 2;
- float head_scale = 3;
- float leg_scale = 4;
- float torso_scale = 5;
+	string nickname = 2;
+	float head_scale = 3;
+	float leg_scale = 4;
+	float torso_scale = 5;
 }
 
 message S_ENTER_GAME
@@ -34,12 +34,10 @@ message S_ENTER_GAME
 
 message C_LEAVE_GAME
 {
-
 }
 
 message S_LEAVE_GAME
 {
-
 }
 
 message S_SPAWN
@@ -65,15 +63,15 @@ message S_MOVE
 message C_CHAT
 {
 	string msg = 1;
- uint32 room_id = 2; // 0 reserved for legacy arena control; normal chat requires server-issued room.
+	uint32 room_id = 2; // 0 reserved for legacy arena control; normal chat requires server-issued room.
 }
 
 message S_CHAT
 {
 	uint64 playerId = 1;
 	string msg = 2;
- uint32 room_id = 3;
- string nickname = 4;
+	uint32 room_id = 3;
+	string nickname = 4;
 }
 
 // Append new messages so all existing packet IDs stay unchanged.
@@ -89,18 +87,18 @@ message C_PARTY_REQUEST
 message S_PARTY_SNAPSHOT
 {
 	repeated PartyActor actors = 1;
- repeated PartyActor party_members = 8; // Roster only; never creates world actors outside AOI.
- uint32 room_id=7;
+	repeated PartyActor party_members = 8; // Roster only; never creates world actors outside AOI.
+	uint32 room_id = 7;
 	uint64 pending_inviter = 2;
 	string notice = 3;
- uint64 portal_invite = 4;
- uint64 portal_sender = 5;
- repeated PartyPortalTransfer portal_transfers = 6;
+	uint64 portal_invite = 4;
+	uint64 portal_sender = 5;
+	repeated PartyPortalTransfer portal_transfers = 6;
 }
 
 message S_PARTY_CAST
 {
- uint32 room_id=4;
+	uint32 room_id = 4;
 	uint64 actor_id = 1;
 	uint32 skill = 2;
 	PosInfo target = 3;
@@ -108,23 +106,107 @@ message S_PARTY_CAST
 
 message PartyPortalTransfer
 {
- uint64 actor_id = 1;
- uint64 serial = 2;
- PosInfo destination = 3;
+	uint64 actor_id = 1;
+	uint64 serial = 2;
+	PosInfo destination = 3;
 }
 
 // Authoritative field combat. Existing packet IDs remain unchanged.
-message C_PVE_REQUEST { uint32 action=1; uint64 actor_id=2; uint64 target_id=3; uint32 skill=4; uint32 room_id=5; }
-message S_PVE_STATE { uint64 sequence=1; uint64 server_ms=2; repeated PveEntity entities=3; bool final_chunk=4; uint32 room_id=5; }
-message S_PVE_EVENT { uint64 serial=1; uint64 actor_id=2; uint64 target_id=3; uint32 type=4; uint32 skill=5; PosInfo pos=6; float duration=7; float radius=8; float inner=9; float life=10; float speed=11; uint32 shape=12; bool meteor=13; float damage=14; uint32 room_id=15; string notice=16; float global_cooldown=17; float skill_cooldown=18; }
-message PveEntity { uint64 id=1; string class_path=2; PosInfo pos=3; float hp=4; float max_hp=5; uint32 state=6; uint32 pattern=7; float cast_remaining=8; float cast_duration=9; bool engaged=10; uint64 target=11; uint64 generation=12; }
-message PveSpawn { PveEntity entity=1; float speed=2; float detection=3; float leash=4; float reach=5; float damage=6; float cooldown=7; float capsule=8; uint32 boss=9; float arena=10; float respawn=11; }
-message PveNavNode { PosInfo pos=1; repeated uint32 neighbors=2; }
-message PveWorldData { repeated PveSpawn spawns=1; repeated PveNavNode nodes=2; }
+message C_PVE_REQUEST
+{
+	uint32 action = 1;
+	uint64 actor_id = 2;
+	uint64 target_id = 3;
+	uint32 skill = 4;
+	uint32 room_id = 5;
+}
+message S_PVE_STATE
+{
+	uint64 sequence = 1;
+	uint64 server_ms = 2;
+	repeated PveEntity entities = 3;
+	bool final_chunk = 4;
+	uint32 room_id = 5;
+}
+message S_PVE_EVENT
+{
+	uint64 serial = 1;
+	uint64 actor_id = 2;
+	uint64 target_id = 3;
+	uint32 type = 4;
+	uint32 skill = 5;
+	PosInfo pos = 6;
+	float duration = 7;
+	float radius = 8;
+	float inner = 9;
+	float life = 10;
+	float speed = 11;
+	uint32 shape = 12;
+	bool meteor = 13;
+	float damage = 14;
+	uint32 room_id = 15;
+	string notice = 16;
+	float global_cooldown = 17;
+	float skill_cooldown = 18;
+}
+message PveEntity
+{
+	uint64 id = 1;
+	string class_path = 2;
+	PosInfo pos = 3;
+	float hp = 4;
+	float max_hp = 5;
+	uint32 state = 6;
+	uint32 pattern = 7;
+	float cast_remaining = 8;
+	float cast_duration = 9;
+	bool engaged = 10;
+	uint64 target = 11;
+	uint64 generation = 12;
+}
+message PveSpawn
+{
+	PveEntity entity = 1;
+	float speed = 2;
+	float detection = 3;
+	float leash = 4;
+	float reach = 5;
+	float damage = 6;
+	float cooldown = 7;
+	float capsule = 8;
+	uint32 boss = 9;
+	float arena = 10;
+	float respawn = 11;
+}
+message PveNavNode
+{
+	PosInfo pos = 1;
+	repeated uint32 neighbors = 2;
+}
+message PveWorldData
+{
+	repeated PveSpawn spawns = 1;
+	repeated PveNavNode nodes = 2;
+}
 
 // Server-driven town residents, stable IDs and presentation only on clients.
-message NpcEntity { uint64 id=1; uint32 role=2; uint32 style=3; PosInfo pos=4; }
-message S_NPC_STATE { uint64 sequence=1; repeated NpcEntity npcs=2; uint32 room_id=3; }
+message NpcEntity
+{
+	uint64 id = 1;
+	uint32 role = 2;
+	uint32 style = 3;
+	PosInfo pos = 4;
+}
+message S_NPC_STATE
+{
+	uint64 sequence = 1;
+	repeated NpcEntity npcs = 2;
+	uint32 room_id = 3;
+}
 
 // Server-confirmed map membership. Append to preserve existing packet IDs.
-message S_ROOM_STATE { uint32 room_id=1; string room_name=2; }
+message S_ROOM_STATE
+{
+	uint32 room_id = 1;
+	string room_name = 2;
+}

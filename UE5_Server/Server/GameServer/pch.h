@@ -26,6 +26,6 @@ USING_SHARED_PTR(Creature);
 USING_SHARED_PTR(Object);
 USING_SHARED_PTR(Room);
 
-#define SEND_PACKET(pkt)													\
-	SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(pkt);	\
+#define SEND_PACKET(pkt)                                                                                               \
+	SendBufferRef sendBuffer = ServerPacketHandler::MakeSendBuffer(pkt);                                               \
 	session->Send(sendBuffer);

@@ -7,4 +7,3 @@ public:
 	Creature();
 	virtual ~Creature();
 };
-

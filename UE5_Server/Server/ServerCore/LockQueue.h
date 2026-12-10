@@ -1,7 +1,6 @@
 #pragma once
 
-template<typename T>
-class LockQueue
+template <typename T> class LockQueue
 {
 public:
 	void Push(T item)
@@ -33,7 +32,11 @@ public:
 			items.push_back(item);
 	}
 
-	bool Empty() { WRITE_LOCK; return _items.empty(); }
+	bool Empty()
+	{
+		WRITE_LOCK;
+		return _items.empty();
+	}
 
 	void Clear()
 	{

@@ -35,7 +35,7 @@ message PartyActor
 	float max_hp = 9;
 	float mp = 10;
 	float max_mp = 11;
- float head_scale = 12;
- float leg_scale = 13;
- float torso_scale = 14;
+	float head_scale = 12;
+	float leg_scale = 13;
+	float torso_scale = 14;
 }

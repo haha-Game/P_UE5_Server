@@ -3,7 +3,6 @@
 #include "Game/UI/DesertHUD.h"
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
@@ -24,27 +23,31 @@ AS1MyPlayer::AS1MyPlayer()
 	// Create a camera boom (pulls in towards the player if there is a collision)
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 400.0f; // The camera follows at this distance behind the character	
+	CameraBoom->TargetArmLength = 400.0f;		// The camera follows at this distance behind the character
 	CameraBoom->bUsePawnControlRotation = true; // Rotate the arm based on the controller
 
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
-	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
+	FollowCamera->SetupAttachment(
+		CameraBoom,
+		USpringArmComponent::
+			SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
 
-	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
+	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character)
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
 
 void AS1MyPlayer::BeginPlay()
 {
-	// Call the base class  
+	// Call the base class
 	Super::BeginPlay();
 
 	//Add Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
@@ -56,14 +59,16 @@ void AS1MyPlayer::BeginPlay()
 
 void AS1MyPlayer::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
 {
- PlayerInputComponent->BindKey(EKeys::Enter,IE_Pressed,this,&AS1MyPlayer::BeginChat);
+	PlayerInputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &AS1MyPlayer::BeginChat);
 	if (US1BasicAttackComponent* Combat = FindComponentByClass<US1BasicAttackComponent>())
 	{
 		// Left click now selects targets through the skill component.
 	}
-	if (US1SkillComponent* Skills = FindComponentByClass<US1SkillComponent>()) Skills->BindInput(PlayerInputComponent);
+	if (US1SkillComponent* Skills = FindComponentByClass<US1SkillComponent>())
+		Skills->BindInput(PlayerInputComponent);
 	// Set up action bindings
-	if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent)) {
+	if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent))
+	{
 
 		//Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Triggered, this, &ACharacter::Jump);
@@ -75,9 +80,7 @@ void AS1MyPlayer::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 
 		//Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AS1MyPlayer::Look);
-
 	}
-
 }
 
 void AS1MyPlayer::Tick(float DeltaTime)
@@ -94,7 +97,7 @@ void AS1MyPlayer::Tick(float DeltaTime)
 	}
 
 	// Send the existing jump state on takeoff and landing, including standing jumps.
-	const Protocol::MoveState PreviousState=GetMoveState();
+	const Protocol::MoveState PreviousState = GetMoveState();
 	if (GetCharacterMovement()->IsFalling())
 		SetMoveState(Protocol::MOVE_STATE_JUMP);
 	else if (DesiredInput == FVector2D::Zero())
@@ -102,12 +105,12 @@ void AS1MyPlayer::Tick(float DeltaTime)
 	else
 		SetMoveState(Protocol::MOVE_STATE_RUN);
 
-	ForceSendPacket |= PreviousState!=GetMoveState();
+	ForceSendPacket |= PreviousState != GetMoveState();
 	MovePacketSendTimer -= DeltaTime;
 
 	if (MovePacketSendTimer <= 0 || ForceSendPacket)
 	{
-		MovePacketSendTimer = GetMoveState()==Protocol::MOVE_STATE_JUMP ? .05f : MOVE_PACKET_SEND_DELAY;
+		MovePacketSendTimer = GetMoveState() == Protocol::MOVE_STATE_JUMP ? .05f : MOVE_PACKET_SEND_DELAY;
 
 		Protocol::C_MOVE MovePkt;
 
@@ -138,10 +141,10 @@ void AS1MyPlayer::Move(const FInputActionValue& Value)
 		// get forward vector
 		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
 
-		// get right vector 
+		// get right vector
 		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
-		// add movement 
+		// add movement
 		AddMovementInput(ForwardDirection, MovementVector.Y);
 		AddMovementInput(RightDirection, MovementVector.X);
 
@@ -153,8 +156,6 @@ void AS1MyPlayer::Move(const FInputActionValue& Value)
 			DesiredMoveDirection += ForwardDirection * MovementVector.Y;
 			DesiredMoveDirection += RightDirection * MovementVector.X;
 			DesiredMoveDirection.Normalize();
-
-
 		}
 	}
 }
@@ -172,17 +173,19 @@ void AS1MyPlayer::Look(const FInputActionValue& Value)
 	}
 }
 
-
-
-
-
 void AS1MyPlayer::BeginChat()
 {
- if(auto* PC=Cast<APlayerController>(GetController()))if(auto* HUD=Cast<ADesertHUD>(PC->GetHUD()))
-  if(HUD->HUDWidget && HUD->HUDWidget->ChatWidget)HUD->HUDWidget->ChatWidget->BeginChat();
+	if (auto* PC = Cast<APlayerController>(GetController()))
+		if (auto* HUD = Cast<ADesertHUD>(PC->GetHUD()))
+			if (HUD->HUDWidget && HUD->HUDWidget->ChatWidget)
+				HUD->HUDWidget->ChatWidget->BeginChat();
 }
+
 void AS1MyPlayer::PrepareChatInput()
 {
- DesiredInput=FVector2D::ZeroVector;DesiredMoveDirection=FVector::ZeroVector;
- ConsumeMovementInputVector();GetCharacterMovement()->StopMovementImmediately();StopJumping();
+	DesiredInput = FVector2D::ZeroVector;
+	DesiredMoveDirection = FVector::ZeroVector;
+	ConsumeMovementInputVector();
+	GetCharacterMovement()->StopMovementImmediately();
+	StopJumping();
 }

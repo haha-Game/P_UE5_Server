@@ -23,7 +23,8 @@ void ThreadManager::Launch(function<void(void)> callback)
 {
 	lock_guard<mutex> guard(_lock);
 
-	_threads.push_back(thread([=]()
+	_threads.push_back(thread(
+		[=]()
 		{
 			InitTLS();
 			callback();
@@ -49,7 +50,6 @@ void ThreadManager::InitTLS()
 
 void ThreadManager::DestroyTLS()
 {
-
 }
 
 void ThreadManager::DoGlobalQueueWork()

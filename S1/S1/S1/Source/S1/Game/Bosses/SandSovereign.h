@@ -4,9 +4,17 @@
 #include "SandSovereign.generated.h"
 
 UENUM()
-enum class ESandHazardShape : uint8 { Pit, Ring, Sweep, Pillar, Slam };
+enum class ESandHazardShape : uint8
+{
+	Pit,
+	Ring,
+	Sweep,
+	Pillar,
+	Slam
+};
 
 UCLASS()
+
 class S1_API ASandSovereign : public ADesertBoss
 {
 	GENERATED_BODY()
@@ -18,13 +26,16 @@ public:
 	virtual void BeginPattern() override;
 	virtual bool AdvancePattern(float DeltaSeconds) override;
 	virtual void CancelPattern() override;
-	UPROPERTY(EditAnywhere, Category="Sovereign|Animation") TObjectPtr<UAnimSequence> CastAnimation;
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Sovereign") int32 PatternStep = 0;
+	UPROPERTY(EditAnywhere, Category = "Sovereign|Animation") TObjectPtr<UAnimSequence> CastAnimation;
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Sovereign") int32 PatternStep = 0;
+
 protected:
 	virtual void BeginDeath() override;
+
 private:
 	void ClearSand();
-	void AddSand(const FVector& InPoint, ESandHazardShape InShape, float InRadius, float InInner, float InYaw, float InDelay, float InLife, float InDamage, float InSpeed = 0.f);
+	void AddSand(const FVector& InPoint, ESandHazardShape InShape, float InRadius, float InInner, float InYaw,
+				 float InDelay, float InLife, float InDamage, float InSpeed = 0.f);
 	TWeakObjectPtr<AActor> Target;
 	UPROPERTY() TArray<TObjectPtr<class ASandSovereignHazard>> Sand;
 	UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> BodySand;
@@ -36,13 +47,16 @@ private:
 };
 
 UCLASS()
+
 class S1_API ASandSovereignHazard : public AActor
 {
 	GENERATED_BODY()
 public:
 	ASandSovereignHazard();
-	void Initialize(ESandHazardShape InShape, float InRadius, float InInner, float InDelay, float InLife, float InDamage, float InSpeed);
+	void Initialize(ESandHazardShape InShape, float InRadius, float InInner, float InDelay, float InLife,
+					float InDamage, float InSpeed);
 	virtual void Tick(float DeltaSeconds) override;
+
 private:
 	bool Contains(const FVector& InPosition) const;
 	UPROPERTY() TObjectPtr<class UStaticMeshComponent> Ground;

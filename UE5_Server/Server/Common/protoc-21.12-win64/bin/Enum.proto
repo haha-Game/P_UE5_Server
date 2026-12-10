@@ -33,11 +33,12 @@ enum MoveState
 	MOVE_STATE_JUMP = 3;
 	MOVE_STATE_SKILL = 4;
 }
+
 // Wire-compatible IDs used by PartyActor.skin. PlayerType is an older, different enum.
 enum Profession
 {
- PROFESSION_MAGE = 0;
- PROFESSION_ARCHER = 1;
- PROFESSION_WARRIOR = 2;
- PROFESSION_ROGUE = 3;
+	PROFESSION_MAGE = 0;
+	PROFESSION_ARCHER = 1;
+	PROFESSION_WARRIOR = 2;
+	PROFESSION_ROGUE = 3;
 }

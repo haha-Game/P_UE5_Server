@@ -11,26 +11,34 @@
  * 
  */
 UCLASS()
+
 class S1_API AS1MyPlayer : public AS1Player
 {
 	GENERATED_BODY()
-	
+
 public:
 	AS1MyPlayer();
- void BeginChat();
- void PrepareChatInput();
+	void BeginChat();
+	void PrepareChatInput();
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-	
+
 	virtual void Tick(float DeltaTime) override;
 
 public:
 	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	FORCEINLINE class USpringArmComponent* GetCameraBoom() const
+	{
+		return CameraBoom;
+	}
+
 	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const
+	{
+		return FollowCamera;
+	}
 
 protected:
 	void Move(const FInputActionValue& Value);
@@ -44,7 +52,7 @@ protected:
 	/** Follow camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	class UCameraComponent* FollowCamera;
-	
+
 	/** MappingContext */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputMappingContext* DefaultMappingContext;
@@ -68,7 +76,6 @@ protected:
 	// Cache
 	FVector2D DesiredInput;
 	FVector DesiredMoveDirection;
-
 
 	// Dirty Flag Test
 	FVector2D LastDesiredInput;

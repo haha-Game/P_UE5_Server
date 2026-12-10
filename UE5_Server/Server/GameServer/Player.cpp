@@ -8,5 +8,4 @@ Player::Player()
 
 Player::~Player()
 {
-
 }

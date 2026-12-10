@@ -42,13 +42,17 @@ void UMonsterStatusWidget::SetHealth(float InHealth, float InMaxHealth)
 {
 	Health = InHealth;
 	MaxHealth = FMath::Max(1.f, InMaxHealth);
-	if (HealthBar) HealthBar->SetPercent(FMath::Clamp(Health / MaxHealth, 0.f, 1.f));
-	if (HealthText) HealthText->SetText(FText::FromString(FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Health), FMath::CeilToInt(MaxHealth))));
+	if (HealthBar)
+		HealthBar->SetPercent(FMath::Clamp(Health / MaxHealth, 0.f, 1.f));
+	if (HealthText)
+		HealthText->SetText(
+			FText::FromString(FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Health), FMath::CeilToInt(MaxHealth))));
 }
 
 void UMonsterStatusWidget::ShowDamage(float InDamage)
 {
-	if (!Canvas || InDamage <= 0) return;
+	if (!Canvas || InDamage <= 0)
+		return;
 	// Bound the number of concurrent labels during rapid hits.
 	if (DamageTexts.Num() >= 8)
 	{
@@ -91,10 +95,11 @@ void UMonsterStatusWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 	}
 }
 
-
 void UMonsterStatusWidget::ClearDamage()
 {
-	for (UTextBlock* Text : DamageTexts) if (Text) Text->RemoveFromParent();
+	for (UTextBlock* Text : DamageTexts)
+		if (Text)
+			Text->RemoveFromParent();
 	DamageTexts.Reset();
 	DamageAges.Reset();
 }

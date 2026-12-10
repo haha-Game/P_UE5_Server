@@ -12,37 +12,52 @@ class AS1Player;
  * 
  */
 UCLASS()
+
 class S1_API US1GameInstance : public UGameInstance
 {
 	GENERATED_BODY()
 
 public:
- uint32 ChatRoomId=0;
- FString ChatRoomName;
- TArray<FString> ChatMessages;
- uint64 ChatRevision=0;
- void ReceiveChat(const Protocol::S_CHAT& InPacket);
- void ReceiveMapRoom(const Protocol::S_ROOM_STATE& InPacket);
- bool SendChat(const FString& InMessage);
- virtual void Shutdown() override;
- UFUNCTION(BlueprintCallable) bool SubmitLogin(const FString& InUsername, const FString& InPassword);
- UFUNCTION(BlueprintPure) bool IsLoggedIn() const { return LoggedIn; }
- UFUNCTION(BlueprintPure) bool IsAdministrator() const { return Administrator; }
- void ReceiveLogin(bool InSuccess, bool InAdministrator);
- void CompleteLogin();
- FString LoginStatus;
- bool LoginRequested = false;
- bool LoggedIn = false;
- UFUNCTION(BlueprintPure) bool IsAuthenticated() const { return Authenticated; }
- UFUNCTION(BlueprintCallable) void EnterWithProfession(int32 InProfession);
- bool Authenticated = false;
- bool EntryRequested = false;
- int32 SelectedProfession = 0;
- FString SelectedNickname;
- FVector SelectedProportions=FVector(1.f);
- bool Administrator = false;
- FString PendingUsername;
- FString PendingPassword;
+	uint32 ChatRoomId = 0;
+	FString ChatRoomName;
+	TArray<FString> ChatMessages;
+	uint64 ChatRevision = 0;
+	void ReceiveChat(const Protocol::S_CHAT& InPacket);
+	void ReceiveMapRoom(const Protocol::S_ROOM_STATE& InPacket);
+	bool SendChat(const FString& InMessage);
+	virtual void Shutdown() override;
+	UFUNCTION(BlueprintCallable) bool SubmitLogin(const FString& InUsername, const FString& InPassword);
+
+	UFUNCTION(BlueprintPure) bool IsLoggedIn() const
+	{
+		return LoggedIn;
+	}
+
+	UFUNCTION(BlueprintPure) bool IsAdministrator() const
+	{
+		return Administrator;
+	}
+
+	void ReceiveLogin(bool InSuccess, bool InAdministrator);
+	void CompleteLogin();
+	FString LoginStatus;
+	bool LoginRequested = false;
+	bool LoggedIn = false;
+
+	UFUNCTION(BlueprintPure) bool IsAuthenticated() const
+	{
+		return Authenticated;
+	}
+
+	UFUNCTION(BlueprintCallable) void EnterWithProfession(int32 InProfession);
+	bool Authenticated = false;
+	bool EntryRequested = false;
+	int32 SelectedProfession = 0;
+	FString SelectedNickname;
+	FVector SelectedProportions = FVector(1.f);
+	bool Administrator = false;
+	FString PendingUsername;
+	FString PendingPassword;
 	UFUNCTION(BlueprintCallable)
 	void ConnectToGameServer();
 

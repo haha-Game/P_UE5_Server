@@ -13,7 +13,7 @@ void JobTimer::Reserve(uint64 tickAfter, weak_ptr<JobQueue> owner, JobRef job)
 
 	WRITE_LOCK;
 
-	_items.push(TimerItem{ executeTick, jobData });
+	_items.push(TimerItem{executeTick, jobData});
 }
 
 void JobTimer::Distribute(uint64 now)
@@ -43,7 +43,7 @@ void JobTimer::Distribute(uint64 now)
 		if (JobQueueRef owner = item.jobData->owner.lock())
 			owner->Push(item.jobData->job);
 
-		delete item.jobData;		
+		delete item.jobData;
 	}
 
 	// 끝났으면 풀어준다

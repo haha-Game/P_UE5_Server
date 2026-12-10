@@ -7,12 +7,10 @@
 
 GlobalQueue::GlobalQueue()
 {
-
 }
 
 GlobalQueue::~GlobalQueue()
 {
-
 }
 
 void GlobalQueue::Push(JobQueueRef jobQueue)

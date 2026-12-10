@@ -18,15 +18,17 @@ struct FS1PartyMember;
 
 /** Presentation-only slot. Assign a real skill/icon later; no input or combat is bound. */
 UCLASS(Blueprintable)
+
 class S1_API UDesertSkillSlotWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Skill") int32 SlotNumber = 1;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Skill") FName SkillId;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Skill") TObjectPtr<UTexture2D> IconTexture;
-	UFUNCTION(BlueprintCallable, Category="Skill") void SetSkill(FName InSkillId, UTexture2D* InIcon);
-	UFUNCTION(BlueprintCallable, Category="Skill") void SetCooldown(float InRemaining, float InDuration);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill") int32 SlotNumber = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill") FName SkillId;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill") TObjectPtr<UTexture2D> IconTexture;
+	UFUNCTION(BlueprintCallable, Category = "Skill") void SetSkill(FName InSkillId, UTexture2D* InIcon);
+	UFUNCTION(BlueprintCallable, Category = "Skill") void SetCooldown(float InRemaining, float InDuration);
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	UPROPERTY(Transient) TObjectPtr<UImage> Img_Icon;
@@ -36,20 +38,24 @@ protected:
 
 /** Example values are local UI data, not authoritative character attributes. */
 UCLASS(Blueprintable)
+
 class S1_API UDesertStatusWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
 	UDesertStatusWidget(const FObjectInitializer& InInitializer);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") FText PlayerName;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") int32 PlayerLevel = 12;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") float Health = 780;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") float MaxHealth = 1000;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") float Mana = 240;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") float MaxMana = 400;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Status") TObjectPtr<UTexture2D> PortraitTexture;
-	UFUNCTION(BlueprintCallable, Category="Status") void SetVitals(float InHealth, float InMaxHealth, float InMana, float InMaxMana);
-	UFUNCTION(BlueprintCallable, Category="Status") void SetIdentity(FText InName, int32 InLevel, UTexture2D* InPortrait);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") FText PlayerName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") int32 PlayerLevel = 12;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") float Health = 780;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") float MaxHealth = 1000;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") float Mana = 240;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") float MaxMana = 400;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status") TObjectPtr<UTexture2D> PortraitTexture;
+	UFUNCTION(BlueprintCallable, Category = "Status")
+	void SetVitals(float InHealth, float InMaxHealth, float InMana, float InMaxMana);
+	UFUNCTION(BlueprintCallable, Category = "Status")
+	void SetIdentity(FText InName, int32 InLevel, UTexture2D* InPortrait);
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	void RefreshUI();
@@ -67,51 +73,60 @@ protected:
 
 /** A party member row with a clickable portrait. */
 UCLASS(Blueprintable)
+
 class S1_API UDesertPartyMemberWidget : public UDesertStatusWidget
 {
 	GENERATED_BODY()
 public:
 	UDesertPartyMemberWidget(const FObjectInitializer& ObjectInitializer);
- int64 MemberId = 0;
-protected:
- virtual TSharedRef<SWidget> RebuildWidget() override;
-private:
- UFUNCTION() void HandlePortraitClicked();
- UPROPERTY(Transient) TObjectPtr<class UButton> Btn_Portrait;
+	int64 MemberId = 0;
 
+protected:
+	virtual TSharedRef<SWidget> RebuildWidget() override;
+
+private:
+	UFUNCTION() void HandlePortraitClicked();
+	UPROPERTY(Transient) TObjectPtr<class UButton> Btn_Portrait;
 };
 
 UCLASS(Blueprintable)
+
 class S1_API UDesertHUDWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="HUD") bool bShowExampleIcons = true;
- UPROPERTY(Transient) TObjectPtr<UMapChatWidget> ChatWidget;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="HUD") TSubclassOf<UDesertStatusWidget> StatusWidgetClass;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="HUD") TSubclassOf<UDesertSkillSlotWidget> SkillSlotWidgetClass;
-	UPROPERTY(EditDefaultsOnly, Category="HUD|Art") TArray<TObjectPtr<UTexture2D>> ArtResources;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") bool bShowExampleIcons = true;
+	UPROPERTY(Transient) TObjectPtr<UMapChatWidget> ChatWidget;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") TSubclassOf<UDesertStatusWidget> StatusWidgetClass;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
+	TSubclassOf<UDesertSkillSlotWidget> SkillSlotWidgetClass;
+	UPROPERTY(EditDefaultsOnly, Category = "HUD|Art") TArray<TObjectPtr<UTexture2D>> ArtResources;
 	UDesertHUDWidget(const FObjectInitializer& InInitializer);
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> PartyPortraits;
-	UPROPERTY(BlueprintReadOnly, Transient, Category="HUD") TObjectPtr<UDesertStatusWidget> PlayerStatus;
-	UPROPERTY(BlueprintReadOnly, Transient, Category="HUD") TArray<TObjectPtr<UDesertSkillSlotWidget>> SkillSlots;
-	UFUNCTION(BlueprintCallable, Category="HUD") void SetSkillSlot(int32 InSlotNumber, FName InSkillId, UTexture2D* InIcon);
+	UPROPERTY(BlueprintReadOnly, Transient, Category = "HUD") TObjectPtr<UDesertStatusWidget> PlayerStatus;
+	UPROPERTY(BlueprintReadOnly, Transient, Category = "HUD") TArray<TObjectPtr<UDesertSkillSlotWidget>> SkillSlots;
+	UFUNCTION(BlueprintCallable, Category = "HUD")
+	void SetSkillSlot(int32 InSlotNumber, FName InSkillId, UTexture2D* InIcon);
 	void SetPartyMembers(const TArray<FS1PartyMember>& InMembers);
 	void ShowCombatNotice(const FText& InMessage);
 	void PlayDamagePulse(float InDamageFraction = .05f);
 	void PlaySandBlindness(float InStrength);
 	UPROPERTY(Transient) TArray<TObjectPtr<UDesertPartyMemberWidget>> PartyRows;
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
-	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+							  const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId,
+							  const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+
 private:
- UFUNCTION() void HandleTownRespawn();
- UPROPERTY(Transient) TObjectPtr<UCanvasPanel> DeathPanel;
- UPROPERTY(Transient) TObjectPtr<class UButton> RespawnButton;
- UPROPERTY(Transient) TObjectPtr<UTextBlock> RespawnLabel;
- bool ShowingDeath = false;
- float RespawnRetryTime = 0.f;
+	UFUNCTION() void HandleTownRespawn();
+	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> DeathPanel;
+	UPROPERTY(Transient) TObjectPtr<class UButton> RespawnButton;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> RespawnLabel;
+	bool ShowingDeath = false;
+	float RespawnRetryTime = 0.f;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> Txt_CombatNotice;
 	float NoticeRemaining = 0.f;
 	float DamagePulseRemaining = 0.f;
@@ -135,15 +150,18 @@ private:
 };
 
 UCLASS(Blueprintable)
+
 class S1_API ADesertHUD : public AHUD
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="HUD") TSubclassOf<UDesertHUDWidget> HUDWidgetClass;
-	UPROPERTY(BlueprintReadOnly, Transient, Category="HUD") TObjectPtr<UDesertHUDWidget> HUDWidget;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "HUD") TSubclassOf<UDesertHUDWidget> HUDWidgetClass;
+	UPROPERTY(BlueprintReadOnly, Transient, Category = "HUD") TObjectPtr<UDesertHUDWidget> HUDWidget;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 private:
 	UFUNCTION() void HandlePawnChanged(APawn* InOldPawn, APawn* InNewPawn);
 	UFUNCTION() void HandleHealthChanged(float InHealth, float InMaxHealth);

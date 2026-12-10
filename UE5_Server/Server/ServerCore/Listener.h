@@ -35,4 +35,3 @@ protected:
 	vector<AcceptEvent*> _acceptEvents;
 	ServerServiceRef _service;
 };
-

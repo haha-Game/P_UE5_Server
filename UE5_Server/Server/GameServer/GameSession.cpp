@@ -13,7 +13,12 @@ void GameSession::OnConnected()
 void GameSession::OnDisconnected()
 {
 	if (auto leaving = player.exchange(nullptr))
-		if (auto room = leaving->room.load().lock()) room->PostPlayer(leaving,[](Room& R,PlayerRef P){R.HandleLeavePlayer(P);});
+		if (auto room = leaving->room.load().lock())
+			room->PostPlayer(leaving,
+							 [](Room& R, PlayerRef P)
+							 {
+								 R.HandleLeavePlayer(P);
+							 });
 	GSessionManager.Remove(static_pointer_cast<GameSession>(shared_from_this()));
 }
 

@@ -10,8 +10,8 @@
  * 
  */
 UCLASS()
+
 class S1_API AS1GameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
-	
 };

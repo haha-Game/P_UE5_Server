@@ -10,6 +10,7 @@ class UMaterialInstanceDynamic;
 class UPointLightComponent;
 
 UCLASS()
+
 class S1_API ATempleBrazierFlame : public AActor
 {
 	GENERATED_BODY()
@@ -17,6 +18,7 @@ public:
 	ATempleBrazierFlame();
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+
 private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Flames;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Embers;
@@ -25,6 +27,7 @@ private:
 };
 
 UCLASS()
+
 class S1_API ATempleLightTravel : public AActor
 {
 	GENERATED_BODY()
@@ -33,6 +36,7 @@ public:
 	bool Initialize(ACharacter* InCharacter, const FVector& InDestination, bool InFollow);
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type InReason) override;
+
 private:
 	void RestoreCharacter();
 	UPROPERTY() TObjectPtr<ACharacter> Character;
@@ -41,11 +45,11 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> TrailMaterial;
 	UPROPERTY() TArray<TObjectPtr<class USceneComponent>> VisibleChildren;
 	UPROPERTY() TObjectPtr<class UCameraComponent> TravelCamera;
- UPROPERTY() TArray<TObjectPtr<class UWidgetComponent>> VisibleWidgets;
- TWeakObjectPtr<AActor> OriginalViewTarget;
- FVector CameraOffset;
- FRotator OriginalCameraRotation;
- FVector Start;
+	UPROPERTY() TArray<TObjectPtr<class UWidgetComponent>> VisibleWidgets;
+	TWeakObjectPtr<AActor> OriginalViewTarget;
+	FVector CameraOffset;
+	FRotator OriginalCameraRotation;
+	FVector Start;
 	FVector Destination;
 	FVector OriginalScale;
 	FRotator OriginalView;
@@ -59,6 +63,7 @@ private:
 };
 
 UCLASS()
+
 class S1_API ATempleSanctumGate : public AActor
 {
 	GENERATED_BODY()
@@ -67,6 +72,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type InReason) override;
 	void Respond(bool InAccept);
+
 private:
 	void ClosePrompt();
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Seal;

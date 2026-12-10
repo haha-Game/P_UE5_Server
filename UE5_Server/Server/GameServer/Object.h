@@ -1,6 +1,5 @@
 #pragma once
 
-
 class Object : public enable_shared_from_this<Object>
 {
 public:
@@ -9,7 +8,10 @@ public:
 	Object(const Object&) = delete;
 	Object& operator=(const Object&) = delete;
 
-	bool IsPlayer() { return _isPlayer; }
+	bool IsPlayer()
+	{
+		return _isPlayer;
+	}
 
 public:
 	Protocol::ObjectInfo* objectInfo;
@@ -21,4 +23,3 @@ public:
 protected:
 	bool _isPlayer = false;
 };
-

@@ -18,6 +18,6 @@ public:
 
 public:
 	atomic<shared_ptr<Player>> player;
- atomic<bool> authenticated{false};
- atomic<bool> administrator{false};
+	atomic<bool> authenticated{false};
+	atomic<bool> administrator{false};
 };

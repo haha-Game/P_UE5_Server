@@ -4,14 +4,17 @@
 #include "S1ChatBubbleWidget.generated.h"
 
 UCLASS()
+
 class S1_API US1ChatBubbleWidget : public UUserWidget
 {
- GENERATED_BODY()
+	GENERATED_BODY()
 public:
- void SetMessage(const FString& InMessage);
+	void SetMessage(const FString& InMessage);
+
 protected:
- virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual TSharedRef<SWidget> RebuildWidget() override;
+
 private:
- UPROPERTY() TObjectPtr<class UTextBlock> MessageText;
- FString Message;
+	UPROPERTY() TObjectPtr<class UTextBlock> MessageText;
+	FString Message;
 };

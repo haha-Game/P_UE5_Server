@@ -9,6 +9,7 @@ class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
 UCLASS()
+
 class S1_API AS1SkillProjectile : public AActor
 {
 	GENERATED_BODY()
@@ -16,8 +17,10 @@ public:
 	AS1SkillProjectile();
 	uint64 NetworkProjectileId = 0;
 	void ConfirmImpact(const FVector& InPoint);
-	void Initialize(const FS1SkillDefinition& InDefinition, const FVector& InDirection, int32 InSlot, bool InApplyDamage = true, AActor* InTarget = nullptr);
+	void Initialize(const FS1SkillDefinition& InDefinition, const FVector& InDirection, int32 InSlot,
+					bool InApplyDamage = true, AActor* InTarget = nullptr);
 	virtual void Tick(float DeltaSeconds) override;
+
 private:
 	void Impact(AActor* InTarget);
 	void DamageTarget(AActor* InTarget);

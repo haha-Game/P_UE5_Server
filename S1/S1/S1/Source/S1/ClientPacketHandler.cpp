@@ -16,11 +16,11 @@ static US1GameInstance* InstanceForSession(const PacketSessionRef& Session)
 	{
 		UWorld* World = Context.World();
 		auto* GI = World ? Cast<US1GameInstance>(World->GetGameInstance()) : nullptr;
-		if (GI && GI->GameServerSession.Get() == Session.Get()) return GI;
+		if (GI && GI->GameServerSession.Get() == Session.Get())
+			return GI;
 	}
 	return nullptr;
 }
-
 
 PacketHandlerFunc GPacketHandler[UINT16_MAX];
 
@@ -31,9 +31,11 @@ bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len)
 
 bool Handle_S_LOGIN(PacketSessionRef& session, Protocol::S_LOGIN& pkt)
 {
-	if(auto* GI=InstanceForSession(session)) GI->ReceiveLogin(pkt.success(),pkt.administrator());
- if(!pkt.success()) return true;
- for (auto& Player : pkt.players())
+	if (auto* GI = InstanceForSession(session))
+		GI->ReceiveLogin(pkt.success(), pkt.administrator());
+	if (!pkt.success())
+		return true;
+	for (auto& Player : pkt.players())
 	{
 	}
 
@@ -102,38 +104,57 @@ bool Handle_S_MOVE(PacketSessionRef& session, Protocol::S_MOVE& pkt)
 
 bool Handle_S_CHAT(PacketSessionRef& session, Protocol::S_CHAT& pkt)
 {
- if(auto* GI=InstanceForSession(session))
- {
-  if(pkt.room_id())GI->ReceiveChat(pkt);
-  else if(auto* A=GI->GetWorld()->GetSubsystem<UArenaSubsystem>())A->Receive(UTF8_TO_TCHAR(pkt.msg().c_str()));
- }
- return true;
+	if (auto* GI = InstanceForSession(session))
+	{
+		if (pkt.room_id())
+			GI->ReceiveChat(pkt);
+		else if (auto* A = GI->GetWorld()->GetSubsystem<UArenaSubsystem>())
+			A->Receive(UTF8_TO_TCHAR(pkt.msg().c_str()));
+	}
+	return true;
 }
-bool Handle_S_ROOM_STATE(PacketSessionRef& session,Protocol::S_ROOM_STATE& pkt)
+
+bool Handle_S_ROOM_STATE(PacketSessionRef& session, Protocol::S_ROOM_STATE& pkt)
 {
- if(auto* GI=InstanceForSession(session))GI->ReceiveMapRoom(pkt);
- return true;
+	if (auto* GI = InstanceForSession(session))
+		GI->ReceiveMapRoom(pkt);
+	return true;
 }
 
 bool Handle_S_PARTY_SNAPSHOT(PacketSessionRef& session, Protocol::S_PARTY_SNAPSHOT& pkt)
 {
-	if (auto* Party = US1PartySubsystem::ForSession(session.Get())) Party->ApplySnapshot(pkt);
+	if (auto* Party = US1PartySubsystem::ForSession(session.Get()))
+		Party->ApplySnapshot(pkt);
 	return true;
 }
+
 bool Handle_S_PARTY_CAST(PacketSessionRef& session, Protocol::S_PARTY_CAST& pkt)
 {
-	if (auto* Party = US1PartySubsystem::ForSession(session.Get())) Party->ApplyCast(pkt);
+	if (auto* Party = US1PartySubsystem::ForSession(session.Get()))
+		Party->ApplyCast(pkt);
 	return true;
 }
 
-bool Handle_S_PVE_STATE(PacketSessionRef& session,Protocol::S_PVE_STATE& pkt)
-{if(auto* GI=InstanceForSession(session))if(auto* P=GI->GetWorld()->GetSubsystem<US1PveSubsystem>())P->ApplyState(pkt);return true;}
-bool Handle_S_PVE_EVENT(PacketSessionRef& session,Protocol::S_PVE_EVENT& pkt)
-{if(auto* GI=InstanceForSession(session))if(auto* P=GI->GetWorld()->GetSubsystem<US1PveSubsystem>())P->ApplyEvent(pkt);return true;}
-
-bool Handle_S_NPC_STATE(PacketSessionRef& session,Protocol::S_NPC_STATE& pkt)
+bool Handle_S_PVE_STATE(PacketSessionRef& session, Protocol::S_PVE_STATE& pkt)
 {
- if(auto* GI=InstanceForSession(session))
-  for(TActorIterator<ADesertTown> It(GI->GetWorld());It;++It)It->ApplyNpcSnapshot(pkt);
- return true;
+	if (auto* GI = InstanceForSession(session))
+		if (auto* P = GI->GetWorld()->GetSubsystem<US1PveSubsystem>())
+			P->ApplyState(pkt);
+	return true;
+}
+
+bool Handle_S_PVE_EVENT(PacketSessionRef& session, Protocol::S_PVE_EVENT& pkt)
+{
+	if (auto* GI = InstanceForSession(session))
+		if (auto* P = GI->GetWorld()->GetSubsystem<US1PveSubsystem>())
+			P->ApplyEvent(pkt);
+	return true;
+}
+
+bool Handle_S_NPC_STATE(PacketSessionRef& session, Protocol::S_NPC_STATE& pkt)
+{
+	if (auto* GI = InstanceForSession(session))
+		for (TActorIterator<ADesertTown> It(GI->GetWorld()); It; ++It)
+			It->ApplyNpcSnapshot(pkt);
+	return true;
 }

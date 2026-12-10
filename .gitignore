@@ -1,5 +1,7 @@
-# Work logs, scratch scripts and original asset sources
+# Local runtime logs and load-test reports
 /.scratch/
+
+# Original asset sources
 /Asset/
 
 # Unreal generated outputs (keep Content, Config, Source and project files)

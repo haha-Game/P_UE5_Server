@@ -43,7 +43,7 @@ namespace
 int main(int Argc,char** Argv)
 {
  const bool Interactive=Argc==1 || (Argc==2&&std::string(Argv[1])=="--interactive");
- int Count=10,Seconds=90;std::string Report="C:/Moon/UE5_Server/.scratch/dummy-load/result.json";
+ int Count=10,Seconds=90;std::string Report="Saved/DummyLoad/result.json";
  try
  {
   if(!Interactive)for(int i=1;i<Argc;++i)
@@ -128,7 +128,7 @@ int main(int Argc,char** Argv)
    const bool Closed=std::all_of(Sessions.begin(),Sessions.end(),[](const auto& S){return S->Closed;});
    if(DisconnectSent && Closed && Now>=KickAt+500)
    {
-    const std::string File=Interactive?"C:/Moon/UE5_Server/.scratch/dummy-load/interactive-"+std::to_string(KickAt)+".json":Report;
+    const std::string File=Interactive?"Saved/DummyLoad/interactive-"+std::to_string(KickAt)+".json":Report;
     Run->Report(File,double(Now-Start)/1000);Sessions.clear();Kicking=false;
     std::cout<<"All dummy players left. Real clients and field AI are unchanged.\nReport: "<<File<<std::endl;
     if(Quit)break;Menu();
